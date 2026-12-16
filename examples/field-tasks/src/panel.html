@@ -1,0 +1,105 @@
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 22px 18px;
+    font: 14px/1.6 system-ui;
+    color: #263c38;
+    background: #fcfcf8;
+  }
+  h2 {
+    margin: 0;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  h2 span {
+    border-radius: 8px;
+    background: #d5ede1;
+    color: #165940;
+    padding: 0 7px;
+  }
+  p {
+    color: #56665e;
+    margin: 10px 0 16px;
+  }
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+    padding: 8px 10px;
+    border: 1px solid #d1dfd5;
+    border-radius: 8px;
+    background: white;
+  }
+  button {
+    cursor: pointer;
+    font-weight: 550;
+  }
+  button:hover {
+    border-color: #388663;
+  }
+  input[type='text'] {
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+  }
+  input[type='checkbox'] {
+    accent-color: #226648;
+    width: 19px;
+    height: 19px;
+    flex: none;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin: 14px 0;
+  }
+  label input {
+    font-weight: 400;
+    margin-top: 5px;
+  }
+  .row,
+  header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 9px 0;
+  }
+  .row button {
+    border: none;
+    background: none;
+  }
+  .row input:checked + input {
+    text-decoration: line-through;
+    color: #60756f;
+  }
+  header {
+    justify-content: space-between;
+  }
+  #offer {
+    width: 100%;
+    background: #216049;
+    color: white;
+    border: none;
+    margin: 20px 0 0;
+    padding: 10px;
+  }
+  #status {
+    color: #1b5740;
+  }
+</style>
+<h2><span>✓</span>任務清單</h2>
+<p>在左側允許讀取一張便貼，每一行文字會變成一項任務。也可以接著編輯已分享的清單。</p>
+<button id="load">讀取已授權卡片</button>
+<section id="editor" hidden>
+  <label>清單名稱<input type="text" id="title" maxlength="80" /></label>
+  <header><strong>清單項目</strong><small id="count"></small></header>
+  <div id="rows"></div>
+  <button id="add">＋ 新增任務</button>
+  <button id="offer">送交主畫面預覽</button>
+</section>
+<p id="status" role="status"></p>

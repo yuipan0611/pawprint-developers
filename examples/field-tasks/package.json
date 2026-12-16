@@ -1,0 +1,14 @@
+{
+  "name": "field-tasks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check && pawplugin pack && pawplugin check studio.tasks.paw"
+  },
+  "devDependencies": {
+    "@pawprint/plugin-sdk": "file:../../sdk/pawprint-plugin-sdk-1.2.0.tgz",
+    "typescript": "5.9.3"
+  }
+}

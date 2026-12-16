@@ -1,0 +1,11 @@
+{
+  "name": "pawprint-developers",
+  "private": true,
+  "version": "1.2.0",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "verify": "node tools/verify.ts",
+    "create": "node tools/create.ts"
+  }
+}

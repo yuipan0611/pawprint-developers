@@ -1,0 +1,27 @@
+{
+  "manifestVersion": 1,
+  "id": "studio.tasks",
+  "version": "0.1.0",
+  "hostApi": "^1.2.0",
+  "entry": "dist/main.js",
+  "contributes": {
+    "commands": [
+      {
+        "id": "tasks.open",
+        "title": "開啟任務清單"
+      }
+    ],
+    "panels": [
+      {
+        "id": "home",
+        "title": "任務清單",
+        "location": "sidebar",
+        "page": "dist/panel.html"
+      }
+    ]
+  },
+  "permissions": [
+    "selection.read",
+    "card.propose"
+  ]
+}

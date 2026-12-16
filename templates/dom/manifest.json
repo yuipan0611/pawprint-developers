@@ -1,0 +1,27 @@
+{
+  "manifestVersion": 1,
+  "id": "demo.hello",
+  "version": "0.1.0",
+  "hostApi": "^1.2.0",
+  "entry": "dist/main.js",
+  "contributes": {
+    "commands": [
+      {
+        "id": "hello",
+        "title": "打聲招呼"
+      }
+    ],
+    "panels": [
+      {
+        "id": "home",
+        "title": "Hello 面板",
+        "location": "sidebar",
+        "page": "dist/panel.html"
+      }
+    ]
+  },
+  "permissions": [],
+  "optionalPermissions": [
+    "workspace.active"
+  ]
+}

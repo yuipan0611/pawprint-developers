@@ -1,0 +1,12 @@
+{
+  "manifestVersion": 1,
+  "id": "pawprint.gitgraph",
+  "version": "0.1.0",
+  "hostApi": "^1.1.0",
+  "entry": "dist/main.js",
+  "contributes": {
+    "commands": [{ "id": "gitgraph.open", "title": "開啟 GitGraph" }],
+    "panels": [{ "id": "gitgraph.history", "title": "GitGraph", "location": "sidebar", "page": "dist/panel.html" }]
+  },
+  "permissions": ["workspace.active", "git.history.read"]
+}
