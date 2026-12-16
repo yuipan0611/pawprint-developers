@@ -1,5 +1,7 @@
 # 原生 DOM 範本
 
+**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+
 [開發者首頁](../../README.md) · [程式入口](src/main.tsx) · [宣告](manifest.json)
 
 用最少相依建立側欄，註冊「打聲招呼」指令。這個範本使用 `@pawprint/plugin-sdk`，選用 `workspace.active` 權限。沒有授權時顯示 `Panel ready`，授權後顯示工作區名稱。

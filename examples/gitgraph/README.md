@@ -1,5 +1,7 @@
 # GitGraph 0.1.0
 
+**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+
 [開發者首頁](../../README.md) · [安裝包](../../packages/pawprint.gitgraph.paw) · [權限說明](../../docs/permissions.md)
 
 Pawprint Desktop 首個官方外掛。用公開 SDK 的原生 DOM 範本製作，從一般的「安裝套件」入口載入。宿主不預裝 GitGraph，使用者可取消、停用及移除。這是未簽章的本機預覽版。
@@ -12,6 +14,22 @@ Pawprint Desktop 首個官方外掛。用公開 SDK 的原生 DOM 範本製作�
 4. 歷史異動時按「重新載入」。更換資料夾、切換工作區或重啟後，重新核對並授權。返回「外掛清單」可停用或移除。
 
 [宣告](manifest.json)要求 `workspace.active` 與 `git.history.read`。外掛只拿到工作區名稱、資料夾名稱、短期代號和唯讀歷史。提交訊息和相對檔名可能含私人資訊。外掛不取得工作檔內容、不上傳、不執行 Git 指令。
+
+### 建立合成測試儲存庫
+
+可在尚無 `pawprint-git-demo` 的上層目錄執行下列指令，再於 Desktop 選取新建的資料夾。示範作者只套用到這兩筆本機提交。
+
+```sh
+mkdir pawprint-git-demo
+cd pawprint-git-demo
+git init
+printf '# Field Notes\n' > notes.md
+git add notes.md
+git -c user.name="Pawprint Demo" -c user.email="demo@example.invalid" commit -m "Add field notes"
+printf '\nPack a field notebook.\n' >> notes.md
+git add notes.md
+git -c user.name="Pawprint Demo" -c user.email="demo@example.invalid" commit -m "Add a packing reminder"
+```
 
 ## 獨立建置
 

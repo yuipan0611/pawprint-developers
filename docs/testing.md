@@ -1,5 +1,7 @@
 # 安裝、驗證與排錯
 
+**繁體中文** · [English](testing.en.md) · [简体中文](testing.zh-CN.md)
+
 [開發者首頁](../README.md) · [權限與相容性](permissions.md) · [SDK 指南](sdk-guide.md)
 
 ## 先核對檔案

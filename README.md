@@ -1,39 +1,76 @@
 # Pawprint 外掛開發者指南
 
-**SDK 1.2.0** · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-16 本機預覽
+**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md)
 
-這份開發包可獨立使用。用 Node.js 24 與 npm 建置外掛，第一次安裝相依套件需連上 npm。要在桌面操作外掛，請另備相容的 Pawprint Desktop。開發包不含主程式或登入資料。
+**開發包 1.2.0** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-16 本機預覽
+
+用 TypeScript 為 Pawprint Desktop 製作側欄面板和指令。這份開發包包含 SDK、原生 DOM 與 React 範本、兩個可重建的範例，以及可直接安裝的 `.paw`。你只想試用現成範例時，可直接從「安裝範例」開始。
 
 | 想做的事 | 從這裡開始 |
 |---|---|
-| 直接安裝現成外掛 | [GitGraph](examples/gitgraph/README.md) · [任務清單](examples/field-tasks/README.md) · [兩個安裝包](packages/) |
-| 建立第一個外掛 | [原生 DOM](templates/dom/README.md) · [React](templates/react/README.md) |
+| 直接安裝現成外掛 | [GitGraph](examples/gitgraph/README.md) · [任務清單](examples/field-tasks/README.md) · [安裝包](packages/) |
+| 建立第一個外掛 | [原生 DOM 範本](templates/dom/README.md) · [React 範本](templates/react/README.md) |
 | 在既有專案使用 SDK | [SDK 壓縮檔](sdk/pawprint-plugin-sdk-1.2.0.tgz) · [安裝與型別](sdk/README.md) |
-| 查詢開發介面 | [生命週期與 API](docs/sdk-guide.md#api) · [Git 歷史](docs/sdk-guide.md#本機-git-唯讀能力) · [團隊卡片](docs/sdk-guide.md#團隊文字卡片) |
-| 測試與交付 | [版本與權限](docs/permissions.md) · [安裝、驗證與排錯](docs/testing.md) · [檔案摘要](checksums.sha256) |
+| 查詢介面與能力 | [生命週期與 API](docs/sdk-guide.md#api) · [唯讀 Git](docs/sdk-guide.md#本機-git-唯讀能力) · [團隊文字卡片](docs/sdk-guide.md#團隊文字卡片) |
+| 測試及交付 | [版本與權限](docs/permissions.md) · [安裝、驗證與排錯](docs/testing.md) · [SHA-256 摘要](checksums.sha256) |
+
+## 取得開發包
+
+用 Git 下載，或在 GitHub 按 **Code → Download ZIP**，解壓後進入開發包根目錄。
+
+```sh
+git clone https://github.com/yuipan0611/pawprint-developers.git
+cd pawprint-developers
+```
+
+- **建置與驗證**需要 Node.js 22.18 或更新版本及 npm。開發包使用 Node.js 24.18.0 和 npm 11.16.0 製作。首次安裝建置相依需要連到 npm。
+- **在桌面執行**需要另備相容的 Pawprint Desktop。本文以 0.3.0 預覽版為準。開發包提供外掛和 SDK，主程式需另行取得。
+- **試用 GitGraph**需要一份至少有一筆提交的本機 Git 儲存庫，請參閱 [Git 目錄限制](examples/gitgraph/README.md#安裝與使用)。**試用任務清單的分享流程**需要支援文字卡片的團隊服務、可登入的帳號及團隊主白板。
 
 ## 做出第一個外掛
 
-在解壓後的 `pawprint-developers` 根目錄開啟終端機，執行下列指令。`my.hello` 是你的外掛識別碼，請換成自己的名稱。要用 React，把第一行的 `dom` 換成 `react`。
+1. 在開發包根目錄建立新專案。`my.hello` 是外掛識別碼，可換成自己的 `publisher.name`。要使用 React，將第一行的 `dom` 改為 `react`，其餘步驟相同。
 
-```sh
-node tools/create.ts dom my.hello
-cd my.hello
-npm ci --ignore-scripts
-npm run build
-```
+   ```sh
+   node tools/create.ts dom my.hello
+   cd my.hello
+   npm ci --ignore-scripts
+   npm run build
+   ```
 
-建置完成會看到 `my.hello.paw`。到 Desktop 的「外掛 → 安裝套件」選取它，核對來源與權限後啟用，按「打聲招呼」。面板會顯示 `Hello from a command`。想製作自己的介面，從 `src/main.tsx` 和 `src/panel.html` 開始。
+2. 確認專案目錄產生 `my.hello.paw`。`npm run build` 會先做 TypeScript 型別檢查，再打包及驗包。
+3. 在 Desktop 開啟「外掛 → 安裝套件」並選取該檔案。核對外掛 ID、來源、版本及權限後，按「確認並啟用」。
+4. 開啟面板。原生 DOM 範本沒有取得選用權限時，會先顯示 `Panel ready`。回外掛清單按「打聲招呼」，面板應顯示 `Hello from a command`。
 
-建立工具會把 SDK、專案鎖檔和範本一起放進新目錄。你可以把整個新專案移到其他地方，再獨立開發。保留專案內的 `.tgz` 檔。已存在的同名目錄會原樣保留。要直接在其他位置建立專案，先切到目標上層目錄，再用完整路徑呼叫 `tools/create.ts`。
+新專案已包含 SDK 的 `.tgz`、鎖檔和範本，可把整個資料夾移到其他位置並獨立建置。請把 `.tgz` 與 `package-lock.json` 一起保留。要直接在其他位置建立專案，先切到目標上層目錄，再以完整路徑執行開發包的 `tools/create.ts`。工具要求新目錄名稱可用，遇到同名目錄會結束。
 
-## 從範例學習
+### 修改面板並在桌面試跑
 
-- **GitGraph** 示範如何取得使用者授權的唯讀 Git 歷史、切換分支及顯示提交詳情。看[主程式](examples/gitgraph/src/main.tsx)與[權限宣告](examples/gitgraph/manifest.json)。
-- **任務清單** 示範如何讀取一張已授權的團隊便貼、提出可確認的草稿，並讓未安裝者在 Web 上看到靜態預覽。看[主程式](examples/field-tasks/src/main.tsx)與[權限宣告](examples/field-tasks/manifest.json)。
+| 檔案 | 負責的內容 |
+|---|---|
+| `manifest.json` | 外掛 ID、版本、Host API 相容範圍、側欄、指令與權限 |
+| `src/main.tsx` | 面板啟動、渲染、指令處理與關閉時的清理 |
+| `src/panel.html` | 側欄 HTML 與容器，範本從 `#root` 掛載介面 |
+| `package.json` | 建置、型別檢查、監看指令及相依版本 |
 
-範本與範例使用 `../../sdk/` 的相對路徑。若要交給另一位開發者，請提供整份開發包。若只需安裝，請提供 `packages/` 中對應的 `.paw`。兩個安裝包均屬未簽章預覽版。
+在新專案執行 `npm run dev`，等候首次建置完成。從「外掛 → 開發者模式」選取含 `manifest.json` 的專案目錄。修改程式或 HTML 後等候建置完成，再按「重新載入」及確認。若修改 manifest，先停止並重新執行 `npm run dev`，再從 Desktop 重新載入。開發資料夾與安裝套件若使用同一 ID，切換來源前先從外掛清單移除原項目。
 
-## 一次檢查四個專案
+## 安裝範例
 
-在開發包根目錄執行 `npm run verify`。工具會比對 SDK 與安裝包摘要，並在臨時目錄依序執行四個專案的相依安裝、型別檢查、打包與驗包。兩個範例會再比對隨附的 `.paw`。這個步驟不會啟動 Desktop。詳見[測試範圍](docs/testing.md)。
+1. 下載對應的 `.paw`，或使用本地開發包 `packages/` 中的同一檔案。兩者都是未簽章的本機預覽套件。可先比對 [SHA-256 紀錄](checksums.sha256)。
+2. 選擇對應的使用流程，再從 Desktop 的「外掛 → 安裝套件」核對來源和權限。GitGraph 請先在 Desktop 選取本機 Git 根目錄。
+
+| 範例 | 可用來學什麼 | 檔案 |
+|---|---|---|
+| [GitGraph](examples/gitgraph/README.md) | 從獲授權的本機儲存庫讀取唯讀歷史、分頁、切換分支及顯示提交詳情 | [安裝包](packages/pawprint.gitgraph.paw) · [主程式](examples/gitgraph/src/main.tsx) · [權限宣告](examples/gitgraph/manifest.json) |
+| [任務清單](examples/field-tasks/README.md) | 讀取一張獲授權的便貼、提出草稿、讓使用者確認分享，以及在 Web 白板查看靜態預覽 | [安裝包](packages/studio.tasks.paw) · [主程式](examples/field-tasks/src/main.tsx) · [權限宣告](examples/field-tasks/manifest.json) |
+
+直接建置 `templates/` 或 `examples/` 下的原始專案時，保留開發包目錄結構，這些專案透過 `../../sdk/` 讀取 SDK。
+
+## 驗證及交付
+
+在開發包根目錄執行 `npm run verify`。工具會比對三份檔案的 SHA-256，並在臨時目錄重建兩套範本和兩個範例，再逐位元組比對兩個範例的產物與附帶安裝包。請在原始開發包中執行這項比對。
+
+交付自製外掛前，請在自己的專案執行 `npm run build`，再用乾淨的 Desktop 設定檔安裝產物。以合成資料驗證開啟、拒絕選用權限、停用、重新啟用及移除。可將驗過的 `.paw` 與檔案 SHA-256 交給可信的試用者。若要一起交付原始碼，附上鎖檔與相符的 SDK 壓縮檔。
+
+建置驗證只涵蓋檔案及打包。桌面操作、團隊分享及先前驗收的環境請見 [安裝、驗證與排錯](docs/testing.md)。
