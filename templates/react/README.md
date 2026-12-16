@@ -1,5 +1,7 @@
 # React 範本
 
+**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+
 [開發者首頁](../../README.md) · [程式入口](src/main.tsx) · [宣告](manifest.json)
 
 這個範本用 React 19 和 TypeScript 製作側欄。只匯入 `@pawprint/plugin-sdk/base`，不要求資料權限。打開面板時顯示 `Panel ready`，按「打聲招呼」可更新文字。關閉面板時會卸載 React 元件。

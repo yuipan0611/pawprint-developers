@@ -1,5 +1,7 @@
 # 版本與權限
 
+**繁體中文** · [English](permissions.en.md) · [简体中文](permissions.zh-CN.md)
+
 [開發者首頁](../README.md) · [SDK 指南](sdk-guide.md) · [驗收步驟](testing.md)
 
 ## 怎麼選版本

@@ -1,5 +1,7 @@
 # 任務清單 · studio.tasks 0.1.0
 
+**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+
 [開發者首頁](../../README.md) · [安裝包](../../packages/studio.tasks.paw) · [權限說明](../../docs/permissions.md)
 
 這個範例將團隊白板的一張便貼轉成可勾選的清單。其他成員只要開啟 Web 團隊白板，就能看到靜態文字和勾選狀態，並可拖曳卡片。編輯任務需使用相容的桌面外掛。

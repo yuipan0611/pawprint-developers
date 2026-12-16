@@ -1,5 +1,7 @@
 # @pawprint/plugin-sdk 1.2.0
 
+**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+
 [開發者首頁](../README.md) · [完整指南](../docs/sdk-guide.md) · [權限與版本](../docs/permissions.md)
 
 將 [pawprint-plugin-sdk-1.2.0.tgz](pawprint-plugin-sdk-1.2.0.tgz) 複製到自己的 Node.js 專案根目錄，在 `package.json` 旁執行下列指令。使用本機壓縮檔安裝，無需取得 Pawprint 的私有原始碼。
