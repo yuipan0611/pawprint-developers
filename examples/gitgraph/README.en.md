@@ -1,6 +1,6 @@
 # GitGraph 0.1.0
 
-[繁體中文](README.md) · **English** · [简体中文](README.zh-CN.md)
+[繁體中文](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [Developer home](../../README.en.md) · [Package](../../packages/pawprint.gitgraph.paw) · [Permissions](../../docs/permissions.en.md)
 
@@ -50,3 +50,5 @@ See the [read-only Git contract](../../docs/sdk-guide.en.md#read-only-local-git)
 ## Source and license
 
 The [graph layout](src/graph.ts) and [SVG paw drawing](src/draw.ts) are adapted from [Pawprint GitGraph v0.1.1](https://github.com/yuipan0611/pawprint-git-graph/tree/c3341f50e64c7ea42df5581771958e30c4ed7a8a/editor). The [MIT license](LICENSE) and the bundled license notice are preserved. The port uses local graph types and replaces the original transport dependency. [Data access, lifecycle, and interactions](src/main.tsx) use the Desktop SDK. The [sidebar](src/panel.html) includes its own styles.
+
+See [author tooling](../../docs/author-tooling.en.md) for versioned downloads, capability checks and Desktop preview access.

@@ -1,35 +1,41 @@
 # Pawprint 外掛 SDK 1.2
 
-**繁體中文** · [English](sdk-guide.en.md) · [简体中文](sdk-guide.zh-CN.md)
+**繁體中文** · [English](sdk-guide.en.md) · [简体中文](sdk-guide.zh-CN.md) · [日本語](sdk-guide.ja.md)
 
-[開發者首頁](../README.md) · [權限與相容性](permissions.md) · [安裝與測試](testing.md)
+[開發者首頁](../README.md) · [權限與相容性](permissions.md) · [安裝與測試](testing.md) · [作者工具與驗收](author-tooling.md) · [團隊卡片契約](card-contract.md)
 
 準備 Node.js 22.18 或更新版本及 [SDK 1.2.0 壓縮檔](../sdk/pawprint-plugin-sdk-1.2.0.tgz)。桌面操作以 Pawprint Desktop 0.3.0 為準。此版用本機檔案分發。下列兩個範例各用一個空目錄，先複製 SDK 壓縮檔，再執行指令。若想直接使用附鎖檔及建置指令的範本，請用[開發包建立工具](../README.md#做出第一個外掛)。
 
 ## 原生 DOM
 
+優先使用[開發包的建立工具](../README.md#做出第一個外掛)，會自動附型別設定及驗證工具。若只有 SDK 壓縮檔，在空目錄執行以下指令，並將 [DOM tsconfig.json](../templates/dom/tsconfig.json) 存到專案根目錄。
+
 ```sh
 npm init -y
-npm install --ignore-scripts ./pawprint-plugin-sdk-1.2.0.tgz
+npm install --save-dev --ignore-scripts ./pawprint-plugin-sdk-1.2.0.tgz typescript@5.9.3
 npx --no-install pawplugin init demo.hello dom
-npx --no-install pawplugin build
-npx --no-install pawplugin check
+npx --no-install tsc --noEmit
+npx --no-install pawplugin pack
+npx --no-install pawplugin check demo.hello.paw
 ```
 
-在「外掛 → 開發者模式」選取含 `manifest.json` 的目錄，確認名稱、工作區與權限。無授權時示範面板顯示 `Panel ready`。同意選用權限後才顯示工作區名稱。按「打聲招呼」測試指令。
+依[作者工具指引](author-tooling.md)執行額外 manifest 能力檢查。在「外掛 → 開發者模式」選取含 `manifest.json` 的目錄；無授權顯示 `Panel ready`，同意選用權限才顯示工作區名稱。按「打聲招呼」測試指令。
 
 ## React
+
+在另一個空目錄使用 SDK 壓縮檔及 [React tsconfig.json](../templates/react/tsconfig.json)。
 
 ```sh
 npm init -y
 npm install --ignore-scripts ./pawprint-plugin-sdk-1.2.0.tgz react@19.3.1 react-dom@19.3.1
 npm install --ignore-scripts --save-dev typescript@5.9.3 @types/react@19.3.3 @types/react-dom@19.3.0
 npx --no-install pawplugin init demo.react react
+npx --no-install tsc --noEmit
 npx --no-install pawplugin pack
 npx --no-install pawplugin check demo.react.paw
 ```
 
-React 範本只載入 `@pawprint/plugin-sdk/base`。宿主只要支援相容的指令和面板就能載入這份建置。已用最小測試接頭與 Pawprint 接頭驗證，其他產品待實際整合。
+React 範本只載入 `@pawprint/plugin-sdk/base`。已用最小測試接頭與 Pawprint 接頭驗證。其他產品的實際整合待驗。
 
 ## 修改與交付
 
@@ -43,7 +49,7 @@ React 範本只載入 `@pawprint/plugin-sdk/base`。宿主只要支援相容的�
 
 | 介面 | 行為 |
 |---|---|
-| `ctx.has(key)` | 同時具備宿主能力與授權才回傳 true。 |
+| `ctx.has(key)` | 回傳啟用時授予的能力。後續請求仍可能因撤權失敗。 |
 | `ctx.onCommand(id, fn)` | 接收已宣告的指令。呼叫回傳物件的 `dispose()` 解除綁定。 |
 | `ctx.onEvent(key, fn)` | 訂閱產品接頭允許的事件。可個別解除。 |
 | `@pawprint/plugin-sdk` 的 `ctx.workspace()` | 須申請 `workspace.active`，預設回傳 `{name}`，獲准讀取 Git 時另含 `git`。拒絕或撤權時請處理 rejected Promise。 |
@@ -73,44 +79,30 @@ if (active.git) {
 
 ## 團隊文字卡片
 
-適用於支援團隊卡片的 Desktop 0.3.0 和團隊服務。外掛只需此 SDK、開發者自己的程式和一般打包工具。從原生 DOM 範本開始，在 manifest 設定 `"hostApi": "^1.2.0"`、`"permissions": ["selection.read","card.propose"]`，移除範本的 `optionalPermissions`。保留既有入口和側欄，將 `src/main.tsx` 換成以下最小範例。
+先閱讀[完整卡片契約](card-contract.md)，了解 ticket、`pending`、錯誤、來源版本、文字格式與取消後如何重試。使用開發包根目錄建立自己的 DOM 專案。
 
-```ts
-import { definePlugin } from '@pawprint/plugin-sdk';
-
-definePlugin({
-  activate(ctx) {
-    const button = document.createElement('button');
-    const status = document.createElement('p');
-    button.textContent = '預覽任務卡';
-    document.getElementById('root')!.append(button, status);
-    button.onclick = async () => {
-      try {
-        const selected = await ctx.selection.read();
-        const payload = selected.kind === 'note'
-          ? { title: '任務', lines: [selected.text.trim()] }
-          : selected.payload;
-        await ctx.card.propose(selected.ticket, payload);
-        status.textContent = '請回到桌面主畫面確認分享。';
-      } catch {
-        status.textContent = '請先選取並允許讀取一張單行短便貼，或檢查文字長度。';
-      }
-    };
-  },
-});
+```sh
+node tools/create.ts dom my.tasks
+cd my.tasks
+npm ci --ignore-scripts
 ```
 
-執行 `npx --no-install pawplugin pack`，再用 `npx --no-install pawplugin check demo.hello.paw` 驗證。檔名依你設定的 ID 而定。
+在 `manifest.json` 更改以下欄位，保留原有 entry 及 panels，將 `contributes.commands` 設為 `[]` 並刪除 `optionalPermissions`。
 
-1. 使用者從「安裝套件」核對權限後開啟面板。桌面主畫面貼上信任的 `https://你的主機/teams/團隊識別碼/board`，在獨立視窗登入。測試可用 HTTP 回環位址。視窗須保持開啟。
-2. 回主畫面按「讀取團隊卡片」，選取一張便貼，檢查文字後按「允許讀取這張卡」。範例使用單行 160 個 UTF-16 單位內的純文字。從同一白板選取自己相容的外掛卡片可更新原件。
-3. 按外掛內的「預覽任務卡」。在主畫面確認帳號、白板、外掛、來源及全部分享文字。取消時不送出。確認後由團隊服務核對寫入範圍。另一位成員只須開啟 Web 團隊白板，就能查看和拖曳。
-4. 切換工作區、關閉連線或面板後需重新選取。更新權限、版本或重新安裝時，請重新檢查授權。相容性測試至少涵蓋未授權讀取、取消分享、來源改版、重送和未安裝端移動後重開。
+```json
+{
+  "hostApi": "^1.2.0",
+  "permissions": ["selection.read", "card.propose"]
+}
+```
 
-| 介面 | 公開契約 |
-|---|---|
-| `ctx.selection.read()` | 非同步回傳 `ticket`、`version` 及所選卡片。便貼只有 `kind: 'note'` 與 `text`，原卡只有 `kind: 'plugin-card'`、`schemaVersion: 1` 與 `payload`。不傳帳號、組別、憑證、其他卡片或回覆。便貼文字 JSON 編碼後最多 8,000 位元組。 |
-| `ctx.card.propose(ticket, payload)` | 提出一次草稿，成功回傳 `{ status: 'pending' }`，仍待使用者操作。外掛無權指定作者、板、位置、目標 ID 或替使用者確認。失敗需重新核對選取及版本。 |
-| `CardPayload` | 僅有 `{ title: string, lines: string[] }`。標題 1 至 80 個 UTF-16 單位，1 至 12 行文字，每行 1 至 160 單位。每行去除頭尾空白。拒絕控制字元、尖括號、網址及額外欄位。宿主用換行串接全部欄位作靜態預覽。 |
+將附帶的 [最小文字卡片面板](../testing/team-card-panel.tsx) 複製／覆蓋到新專案的 `src/main.tsx`，即 `cp testing/team-card-panel.tsx src/main.tsx`。它只使用 SDK 和公開卡片驗證器，可讀取授權便貼或自己的相容外掛卡，編輯文字、分行檢查 payload，在提案前重新核對來源並保留草稿。若發生未知結果會請使用者先檢查主畫面。執行下列命令。
 
-請使用 `textContent` 呈現選取文字。已交給外掛的資料可能仍存在該面板記憶體。處理另一張敏感卡片前請關閉面板，僅使用信任的套件。外掛可收到 `denied`、`cancelled`、`failed`、`timeout` 或 `invalid` 等拒絕結果，請保留使用者未送出的變更並允許重試。舊版或缺少能力時勿嘗試繞過宿主。
+```sh
+npm run build
+npm test
+```
+
+從「外掛 → 安裝套件」安裝 `my.tasks.paw`。Desktop 主畫面連接信任的團隊主白板網址（`https://你的主機/teams/團隊識別碼/board`，本機測試可使用 HTTP 回環位址），在獨立視窗登入並保持開啟。讀取團隊卡片，選一張再按「允許讀取這張卡」，在面板按 Load authorized card，檢查內容後按 Send draft for preview，到主畫面確認或取消。確認後在 Web 白板查看內容。讀取自己的相容原卡可更新；從便貼提案會新增卡。
+
+[作者工具與測試](author-tooling.md)說明固定版下載、Desktop 預覽申請、面板限制、合成宿主及雙裝置驗收。

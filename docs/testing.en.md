@@ -1,10 +1,12 @@
 # Installation, Testing, and Troubleshooting
 
-[繁體中文](testing.md) · **English** · [简体中文](testing.zh-CN.md)
+[繁體中文](testing.md) · **English** · [简体中文](testing.zh-CN.md) · [日本語](testing.ja.md)
 
 [Developer home](../README.en.md) · [Permissions and compatibility](permissions.en.md) · [SDK guide](sdk-guide.en.md)
 
 ## Verify the files first
+
+Obtain the kit using [versioned downloads and checksums](author-tooling.en.md).
 
 Run these commands from the kit root. On macOS, the first command checks the three file hashes. The second rebuilds both templates and both examples in a temporary directory. The initial run requires access to npm dependencies.
 
@@ -14,6 +16,8 @@ npm run verify
 ```
 
 The [verification script](../tools/verify.ts) checks the SHA-256 hashes of the [SDK](../sdk/README.en.md), GitGraph, and Task List. For each project it runs `npm ci --ignore-scripts`, checks TypeScript, builds the package, and validates it. Finally, it compares the two rebuilt examples byte for byte with the supplied `.paw` files. Editing an example can change its package. To check a modified example, run `npm run build` in that project.
+
+The verifier also builds newly generated DOM and React projects, runs capability checks and synthetic tests, and builds the minimal text-card panel.
 
 ## Install and develop
 
@@ -46,3 +50,5 @@ The [verification script](../tools/verify.ts) checks the SHA-256 hashes of the [
 ## Validation scope
 
 The kit can be rebuilt project by project. Earlier Desktop validation used an Apple Silicon Mac, synthetic data, two accounts on the same machine, and a simulated sign-in provider. `npm run verify` checks the files and build workflow. Independent developer trials, collaboration across two physical devices, and production sign-in remain to be verified.
+
+For the fixed release, TypeScript/capability checks, mock host, uncertain `pending` results, Desktop access and full two-device acceptance, see [author tooling](author-tooling.en.md). Team-card errors and retry rules are in the [card contract](card-contract.en.md).

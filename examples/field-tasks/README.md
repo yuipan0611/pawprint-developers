@@ -1,6 +1,6 @@
 # 任務清單 · studio.tasks 0.1.0
 
-**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [開發者首頁](../../README.md) · [安裝包](../../packages/studio.tasks.paw) · [權限說明](../../docs/permissions.md)
 
@@ -16,7 +16,7 @@ npm ls --depth=0
 npm run build
 ```
 
-輸出 `studio.tasks.paw`。唯一直接相依是開發用 SDK 和 TypeScript。開發者可單獨拿 [SDK 指南](../../docs/sdk-guide.md#團隊文字卡片)與 SDK 壓縮檔，在新目錄用 `npx --no-install pawplugin init studio.tasks dom` 建立原生 DOM 專案。已複製這份範例時不必再次初始化。
+輸出 `studio.tasks.paw`。唯一直接相依是開發用 SDK 和 TypeScript。開發者可單獨拿 [SDK 指南](../../docs/sdk-guide.md#團隊文字卡片)與 SDK 壓縮檔，依新專案完整流程建立原生 DOM 專案。已複製這份範例時不必再次初始化。
 
 ## 安裝與使用
 
@@ -29,3 +29,5 @@ npm run build
 ## 驗收範圍
 
 本範例由同一實作者以 SDK 在隔離目錄建立，已用兩個合成帳號在同一部 Mac 驗收。獨立真人作者、雙實機與正式登入仍待複驗。詳見[驗收步驟](../../docs/testing.md)。
+
+[完整團隊卡片契約](../../docs/card-contract.md)涵蓋 `pending`、票券狀態、取消與衝突、文字格式；自製外掛請依[作者工具及驗收](../../docs/author-tooling.md)進行測試。

@@ -1,6 +1,6 @@
 # @pawprint/plugin-sdk 1.2.0
 
-[繁體中文](README.md) · **English** · [简体中文](README.zh-CN.md)
+[繁體中文](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [Developer home](../README.en.md) · [Full guide](../docs/sdk-guide.en.md) · [Permissions and versions](../docs/permissions.en.md)
 
@@ -21,3 +21,4 @@ You can now run `npx --no-install pawplugin`. For a new project, see the [plain 
 The files in `types/` come directly from the SDK archive and can be read offline. Import through the package entry points above so the bundler uses the matching runtime code. The SDK includes the `pawplugin` CLI.
 
 This archive was built with Node.js 24.18.0 and npm 11.16.0. Use the [SHA-256 checksums](../checksums.sha256) to verify the supplied file.
+Use `npx --no-install tsc --noEmit` before packing, and the [author tooling](../docs/author-tooling.en.md) to check permission names and compatibility. SDK CLI pack/build does not type check. See the [team-card contract](../docs/card-contract.en.md) for the full card API.

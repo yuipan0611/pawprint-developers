@@ -1,6 +1,6 @@
 # GitGraph 0.1.0
 
-**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [開發者首頁](../../README.md) · [安裝包](../../packages/pawprint.gitgraph.paw) · [權限說明](../../docs/permissions.md)
 
@@ -50,3 +50,5 @@ npm run build
 ## 來源與授權
 
 [版面計算](src/graph.ts)與 [SVG 貓掌繪製](src/draw.ts)改編自 [Pawprint GitGraph v0.1.1](https://github.com/yuipan0611/pawprint-git-graph/tree/c3341f50e64c7ea42df5581771958e30c4ed7a8a/editor)，保留 [MIT 授權](LICENSE)及套件內的授權聲明。改用本地圖形型別，移除原有通訊相依。[資料取得、生命週期與互動](src/main.tsx)使用 Desktop SDK。[側欄](src/panel.html)自帶樣式。
+
+固定版本、權限檢查器與 Desktop 預覽申請見[作者工具](../../docs/author-tooling.md)。

@@ -1,8 +1,8 @@
 # Pawprint 外掛開發者指南
 
-**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+**繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-**開發包 1.2.0** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-16 本機預覽
+**開發包 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-19 開發包預覽
 
 用 TypeScript 為 Pawprint Desktop 製作側欄面板和指令。這份開發包包含 SDK、原生 DOM 與 React 範本、兩個可重建的範例，以及可直接安裝的 `.paw`。你只想試用現成範例時，可直接從「安裝範例」開始。
 
@@ -12,19 +12,21 @@
 | 建立第一個外掛 | [原生 DOM 範本](templates/dom/README.md) · [React 範本](templates/react/README.md) |
 | 在既有專案使用 SDK | [SDK 壓縮檔](sdk/pawprint-plugin-sdk-1.2.0.tgz) · [安裝與型別](sdk/README.md) |
 | 查詢介面與能力 | [生命週期與 API](docs/sdk-guide.md#api) · [唯讀 Git](docs/sdk-guide.md#本機-git-唯讀能力) · [團隊文字卡片](docs/sdk-guide.md#團隊文字卡片) |
+| 團隊卡片完整契約 | [API、票券、錯誤與資料格式](docs/card-contract.md) |
+| 作者工具與真實宿主驗收 | [固定版下載、面板環境、能力檢查、測試替身及 Desktop 申請](docs/author-tooling.md) |
 | 測試及交付 | [版本與權限](docs/permissions.md) · [安裝、驗證與排錯](docs/testing.md) · [SHA-256 摘要](checksums.sha256) |
 
 ## 取得開發包
 
-用 Git 下載，或在 GitHub 按 **Code → Download ZIP**，解壓後進入開發包根目錄。
+下載 [開發包 1.2.1 與 SHA-256](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.1)，或以 Git checkout 固定標籤。請先依[完整性檢查](docs/author-tooling.md)核對 ZIP；只靠開發包即可建置與進行合成測試。
 
 ```sh
-git clone https://github.com/yuipan0611/pawprint-developers.git
+git clone --branch v1.2.1 https://github.com/yuipan0611/pawprint-developers.git
 cd pawprint-developers
 ```
 
 - **建置與驗證**需要 Node.js 22.18 或更新版本及 npm。開發包使用 Node.js 24.18.0 和 npm 11.16.0 製作。首次安裝建置相依需要連到 npm。
-- **在桌面執行**需要另備相容的 Pawprint Desktop。本文以 0.3.0 預覽版為準。開發包提供外掛和 SDK，主程式需另行取得。
+- **在桌面執行**需要另備相容的 Pawprint Desktop。本文以 0.3.0 預覽版為準。目前沒有公開安裝檔及自動開通的測試團隊，請從[預覽申請](docs/author-tooling.md)取得相容環境。
 - **試用 GitGraph**需要一份至少有一筆提交的本機 Git 儲存庫，請參閱 [Git 目錄限制](examples/gitgraph/README.md#安裝與使用)。**試用任務清單的分享流程**需要支援文字卡片的團隊服務、可登入的帳號及團隊主白板。
 
 ## 做出第一個外掛
@@ -36,9 +38,10 @@ cd pawprint-developers
    cd my.hello
    npm ci --ignore-scripts
    npm run build
+   npm test
    ```
 
-2. 確認專案目錄產生 `my.hello.paw`。`npm run build` 會先做 TypeScript 型別檢查，再打包及驗包。
+2. 確認專案目錄產生 `my.hello.paw`。`npm run build` 會先做 TypeScript 型別及權限檢查，再打包及驗包。`npm test` 執行附帶的合成測試。
 3. 在 Desktop 開啟「外掛 → 安裝套件」並選取該檔案。核對外掛 ID、來源、版本及權限後，按「確認並啟用」。
 4. 開啟面板。原生 DOM 範本沒有取得選用權限時，會先顯示 `Panel ready`。回外掛清單按「打聲招呼」，面板應顯示 `Hello from a command`。
 
@@ -69,8 +72,8 @@ cd pawprint-developers
 
 ## 驗證及交付
 
-在開發包根目錄執行 `npm run verify`。工具會比對三份檔案的 SHA-256，並在臨時目錄重建兩套範本和兩個範例，再逐位元組比對兩個範例的產物與附帶安裝包。請在原始開發包中執行這項比對。
+在開發包根目錄執行 `npm run verify`。工具會比對三份檔案的 SHA-256，並在臨時目錄重建兩套範本和兩個範例，再逐位元組比對兩個範例的產物與附帶安裝包，重建兩個新專案並執行合成測試，以及建置最小卡片面板。請在原始開發包中執行這項比對。
 
-交付自製外掛前，請在自己的專案執行 `npm run build`，再用乾淨的 Desktop 設定檔安裝產物。以合成資料驗證開啟、拒絕選用權限、停用、重新啟用及移除。可將驗過的 `.paw` 與檔案 SHA-256 交給可信的試用者。若要一起交付原始碼，附上鎖檔與相符的 SDK 壓縮檔。
+交付自製外掛前，請在自己的專案執行 `npm run build` 和 `npm test`，再用乾淨的 Desktop 設定檔安裝產物。以合成資料驗證開啟、拒絕選用權限、停用、重新啟用及移除。可將驗過的 `.paw` 與檔案 SHA-256 交給可信的試用者。若要一起交付原始碼，附上鎖檔與相符的 SDK 壓縮檔。
 
 建置驗證只涵蓋檔案及打包。桌面操作、團隊分享及先前驗收的環境請見 [安裝、驗證與排錯](docs/testing.md)。
