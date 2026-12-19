@@ -1,40 +1,46 @@
 # Pawprint Plugin SDK 1.2
 
-[繁體中文](sdk-guide.md) · **English** · [简体中文](sdk-guide.zh-CN.md)
+[繁體中文](sdk-guide.md) · **English** · [简体中文](sdk-guide.zh-CN.md) · [日本語](sdk-guide.ja.md)
 
-[Developer home](../README.en.md) · [Permissions and compatibility](permissions.en.md) · [Installation and testing](testing.en.md)
+[Developer home](../README.en.md) · [Permissions and compatibility](permissions.en.md) · [Installation and testing](testing.en.md) · [Author tools and acceptance](author-tooling.en.md) · [Team-card contract](card-contract.en.md)
 
 Use Node.js 22.18 or later and the [SDK 1.2.0 archive](../sdk/pawprint-plugin-sdk-1.2.0.tgz). For the Desktop steps, use Pawprint Desktop 0.3.0. The SDK is distributed as a local archive. For each example below, copy the archive into a separate empty directory and run the commands from that directory. To start with a ready-made lockfile and a build script, use the [starter generator](../README.en.md#build-your-first-plugin).
 
 ## Plain DOM
 
+Prefer the [kit creator](../README.en.md#build-your-first-plugin), including type configuration and verification tools. If you have only the SDK archive, use an empty directory and save the [DOM tsconfig.json](../templates/dom/tsconfig.json) at the project root.
+
 ```sh
 npm init -y
-npm install --ignore-scripts ./pawprint-plugin-sdk-1.2.0.tgz
+npm install --save-dev --ignore-scripts ./pawprint-plugin-sdk-1.2.0.tgz typescript@5.9.3
 npx --no-install pawplugin init demo.hello dom
-npx --no-install pawplugin build
-npx --no-install pawplugin check
+npx --no-install tsc --noEmit
+npx --no-install pawplugin pack
+npx --no-install pawplugin check demo.hello.paw
 ```
 
-In Desktop, choose **Plugins (外掛) → Developer Mode (開發者模式)** and select the folder containing `manifest.json`. Review the plugin name, workspace, and permissions. The sample shows `Panel ready` with the optional permission declined. Grant it to show the workspace name. Choose **Say Hello (打聲招呼)** to test the command.
+Run the additional manifest capability check in [author tooling](author-tooling.en.md). In Desktop, choose Plugins (外掛) → Developer Mode (開發者模式) and select the folder containing `manifest.json`. The sample shows `Panel ready` with optional permission declined. Grant it to show the workspace name. Choose Say Hello (打聲招呼) to test the command.
 
 ## React
+
+Use another empty directory with the SDK archive and [React tsconfig.json](../templates/react/tsconfig.json).
 
 ```sh
 npm init -y
 npm install --ignore-scripts ./pawprint-plugin-sdk-1.2.0.tgz react@19.3.1 react-dom@19.3.1
 npm install --ignore-scripts --save-dev typescript@5.9.3 @types/react@19.3.3 @types/react-dom@19.3.0
 npx --no-install pawplugin init demo.react react
+npx --no-install tsc --noEmit
 npx --no-install pawplugin pack
 npx --no-install pawplugin check demo.react.paw
 ```
 
-The React template imports only `@pawprint/plugin-sdk/base`. A host with compatible command and panel support can load this build. The kit's React build has been tested with the Pawprint adapter and a minimal test adapter. Integration with other products remains to be verified.
+The React template imports only `@pawprint/plugin-sdk/base`. It has been tested with the minimal test adapter and Pawprint adapter. Integration with other products remains unverified.
 
 ## Edit and deliver
 
 - Edit `src/main.tsx` and `src/panel.html`. Run `npx --no-install pawplugin dev` to rebuild on changes. Restart the watcher after editing the manifest. Once the build finishes, choose **Reload (重新載入)** in Desktop and review the package and permissions again. Cancelling keeps the previous snapshot. In Developer Mode you can see the latest workspace request result and error code.
-- `npx --no-install pawplugin pack` rebuilds and writes `<id>.paw`. Run `pawplugin check` with no filename to check the built folder, or pass a filename to check the package. Users can select the file with **Install Package (安裝套件)**. Remove an existing entry before switching the source of the same ID. A SHA-256 checksum identifies file contents. The author's identity must be verified separately.
+- `npx --no-install pawplugin pack` rebuilds and writes `<id>.paw`. Run `npx --no-install pawplugin check` with no filename to check the built folder, or pass a filename to check the package. Users can select the file with **Install Package (安裝套件)**. Remove an existing entry before switching the source of the same ID. A SHA-256 checksum identifies file contents. The author's identity must be verified separately.
 - A `.paw` is UTF-8 JSON with `manifest`, `files`, and `digest`, capped at 4 MiB. It contains one `dist/*.js` entry and 1–12 sidebar HTML files. Use letters, digits, underscores, and hyphens in asset names. Bundle all JavaScript dependencies and include styles in the HTML or bundled code. The host restricts access to external networks, install scripts, arbitrary files, and terminals. Keep credentials outside the frontend bundle.
 
 ## API
@@ -43,7 +49,7 @@ The React template imports only `@pawprint/plugin-sdk/base`. A host with compati
 
 | API | Behavior |
 |---|---|
-| `ctx.has(key)` | Returns true when the host supports the capability and the user has granted it. |
+| `ctx.has(key)` | Reports the capability granted at activation. Later calls can still fail after revocation. |
 | `ctx.onCommand(id, fn)` | Handles a declared command. Call `dispose()` on the returned subscription to unbind it. |
 | `ctx.onEvent(key, fn)` | Subscribes to an event allowed by the product adapter. Each subscription can be disposed separately. |
 | `ctx.workspace()` from `@pawprint/plugin-sdk` | Requires `workspace.active`. Returns `{name}` and, with authorized Git access, an additional `git` object. Handle rejected promises for denied or revoked access. |
@@ -73,44 +79,30 @@ if (active.git) {
 
 ## Team text cards
 
-Use Desktop 0.3.0 and a team service that supports text cards. The plugin needs this SDK, your code, and standard build tools. Start with the plain DOM template. Set `"hostApi": "^1.2.0"` and `"permissions": ["selection.read","card.propose"]`, and remove the template's `optionalPermissions` field. Keep the existing entry and sidebar, and replace `src/main.tsx` with this minimal example.
+Read the [complete card contract](card-contract.en.md) for tickets, `pending`, errors, source version, text format and recovery after cancellation. Create a DOM project at the kit root.
 
-```ts
-import { definePlugin } from '@pawprint/plugin-sdk';
-
-definePlugin({
-  activate(ctx) {
-    const button = document.createElement('button');
-    const status = document.createElement('p');
-    button.textContent = 'Preview task card';
-    document.getElementById('root')!.append(button, status);
-    button.onclick = async () => {
-      try {
-        const selected = await ctx.selection.read();
-        const payload = selected.kind === 'note'
-          ? { title: 'Tasks', lines: [selected.text.trim()] }
-          : selected.payload;
-        await ctx.card.propose(selected.ticket, payload);
-        status.textContent = 'Confirm sharing in the Desktop main window.';
-      } catch {
-        status.textContent = 'Authorize one short, single-line note and check its length.';
-      }
-    };
-  },
-});
+```sh
+node tools/create.ts dom my.tasks
+cd my.tasks
+npm ci --ignore-scripts
 ```
 
-Run `npx --no-install pawplugin pack`, then `npx --no-install pawplugin check demo.hello.paw`. Use the filename corresponding to your plugin ID.
+Change these fields in `manifest.json`, keeping the existing entry and panels. Set `contributes.commands` to `[]` and remove `optionalPermissions`.
 
-1. In **Install Package (安裝套件)**, inspect the permissions and open the panel. Enter a trusted team board URL such as `https://your-host/teams/team-id/board` in Desktop and sign in in the separate window. For testing, an HTTP loopback URL is supported. Keep that window open.
-2. In the main window, choose **Read Team Card (讀取團隊卡片)**, select a sticky note, review its text, and choose **Allow Reading This Card (允許讀取這張卡)**. This example uses a single line of plain text within 160 UTF-16 code units. Select a compatible card belonging to the same plugin on the same board to update it.
-3. Choose **Preview task card** in the plugin. Review the account, board, plugin, source, and all shared text in the main window. Cancelling leaves the board as it was. On confirmation, the team service checks access before writing. Another member can view and move the card from the web team board.
-4. Select the card again after changing workspaces or closing the connection or panel. Recheck permissions when changing the permissions or version or reinstalling. Cover unauthorized reads, cancelled sharing, source version changes, retries, and reopening after a member without the plugin moves the card.
+```json
+{
+  "hostApi": "^1.2.0",
+  "permissions": ["selection.read", "card.propose"]
+}
+```
 
-| API | Public contract |
-|---|---|
-| `ctx.selection.read()` | Asynchronously returns `ticket`, `version`, and the selected card. A sticky note supplies `kind: 'note'` and `text`. A plugin card supplies `kind: 'plugin-card'`, `schemaVersion: 1`, and `payload`. Account, team, credentials, other cards, and replies stay in the host. JSON-encoded sticky-note text is limited to 8,000 bytes. |
-| `ctx.card.propose(ticket, payload)` | Proposes a single draft. `{ status: 'pending' }` means the draft awaits user confirmation. The host controls the author, board, position, target ID, and confirmation. On failure, review the current selection and version. |
-| `CardPayload` | Contains only `{ title: string, lines: string[] }`. The title is 1–80 UTF-16 code units. Supply 1–12 lines of 1–160 units each. The host trims leading and trailing whitespace on each line and rejects control characters, angle brackets, URLs, and additional fields. It joins all fields with line breaks to create the static preview. |
+Copy the included [minimal text-card panel](../testing/team-card-panel.tsx) over the new project's `src/main.tsx` using `cp testing/team-card-panel.tsx src/main.tsx`. It relies on the SDK and public card validator, reads an authorized note or the plugin's compatible card, allows editing, validates the text lines, rechecks the source before proposing and keeps the draft. It prompts the user to inspect the main window on an uncertain result. Run:
 
-Render selected text with `textContent`. Data already passed to a plugin may remain in its panel memory. Close the panel before handling another sensitive card and only use trusted plugins. On errors such as `denied`, `cancelled`, `failed`, `timeout`, or `invalid`, preserve unsent changes and let the user retry. If an older host lacks a capability, keep the corresponding feature disabled.
+```sh
+npm run build
+npm test
+```
+
+Install `my.tasks.paw` using Plugins (外掛) → Install Package (安裝套件). Connect to a trusted team main-board URL from Desktop (`https://your-host/teams/team-id/board`; local testing may use HTTP loopback), sign in to the separate window and keep it open. Read team cards, select one and click Allow this card (允許讀取這張卡). Click Load authorized card in the panel, review the contents, click Send draft for preview, then confirm or cancel in the main window. After confirmation, inspect the Web board. Selecting the plugin's compatible card permits an update. Proposing from a note creates a new card.
+
+[Author tools and testing](author-tooling.en.md) covers fixed downloads, Desktop preview requests, panel restrictions, the mock host and two-device acceptance.

@@ -1,6 +1,6 @@
 # 任务清单 · studio.tasks 0.1.0
 
-[繁體中文](README.md) · [English](README.en.md) · **简体中文**
+[繁體中文](README.md) · [English](README.en.md) · **简体中文** · [日本語](README.ja.md)
 
 [开发者首页](../../README.zh-CN.md) · [安装包](../../packages/studio.tasks.paw) · [权限说明](../../docs/permissions.zh-CN.md)
 
@@ -16,7 +16,7 @@ npm ls --depth=0
 npm run build
 ```
 
-输出 `studio.tasks.paw`。唯一直接依赖是开发用 SDK 和 TypeScript。开发者可单独拿 [SDK 指南](../../docs/sdk-guide.zh-CN.md#团队文本卡片)与 SDK 压缩包，在新目录用 `npx --no-install pawplugin init studio.tasks dom` 创建原生 DOM 项目。已拷贝这份示例时不必再次初始化。
+输出 `studio.tasks.paw`。唯一直接依赖是开发用 SDK 和 TypeScript。开发者可单独拿 [SDK 指南](../../docs/sdk-guide.zh-CN.md#团队文本卡片)与 SDK 压缩包，按完整的新项目流程创建原生 DOM 项目。已拷贝这份示例时不必再次初始化。
 
 ## 安装与使用
 
@@ -29,3 +29,5 @@ npm run build
 ## 验收范围
 
 本示例由同一实作者以 SDK 在隔离目录创建，已用两个合成账号在同一部 Mac 验收。独立真人作者、双实机与正式登录仍待复验。详见[验收步骤](../../docs/testing.zh-CN.md)。
+
+[完整团队卡片契约](../../docs/card-contract.zh-CN.md)涵盖 `pending`、票据状态、取消和冲突、文本格式。自制插件请按[作者工具与验收](../../docs/author-tooling.zh-CN.md)测试。

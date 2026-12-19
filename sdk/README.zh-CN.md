@@ -1,6 +1,6 @@
 # @pawprint/plugin-sdk 1.2.0
 
-[繁體中文](README.md) · [English](README.en.md) · **简体中文**
+[繁體中文](README.md) · [English](README.en.md) · **简体中文** · [日本語](README.ja.md)
 
 [开发者首页](../README.zh-CN.md) · [完整指南](../docs/sdk-guide.zh-CN.md) · [权限与版本](../docs/permissions.zh-CN.md)
 
@@ -21,3 +21,4 @@ npm ls @pawprint/plugin-sdk
 `types/` 内的文件直接取自 SDK 压缩包，供脱机查阅。程序请从上表套件入口导入，让打包工具使用相符的运行程序。`pawplugin` 已随 SDK 提供。
 
 这份压缩包使用 Node.js 24.18.0 与 npm 11.16.0 制作。[SHA-256 记录](../checksums.sha256)可用来核对本份压缩包。
+SDK CLI 的 pack/build 不执行 TypeScript 类型检查，请先 `npx --no-install tsc --noEmit`，并使用[作者工具](../docs/author-tooling.zh-CN.md)检查 Pawprint 权限和兼容版本。完整卡片 API 见[团队卡片契约](../docs/card-contract.zh-CN.md)。

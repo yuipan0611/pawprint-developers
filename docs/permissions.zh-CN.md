@@ -1,6 +1,6 @@
 # 版本与权限
 
-[繁體中文](permissions.md) · [English](permissions.en.md) · **简体中文**
+[繁體中文](permissions.md) · [English](permissions.en.md) · **简体中文** · [日本語](permissions.ja.md)
 
 [开发者首页](../README.zh-CN.md) · [SDK 指南](sdk-guide.zh-CN.md) · [验收步骤](testing.zh-CN.md)
 
@@ -47,3 +47,5 @@ if (ctx.has('workspace.active')) {
 - 收到版本冲突就重新读取并预览。送出后结果未知时，先查白板或由主程序重试原操作。
 - 其他成员可以在 Web 读预览、拖动、重新打开。修改清单内容需要安装兼容插件。缺少可用预览时，Web 显示插件标识符和提示。
 - 未开放任意文件、终端或外部网络。插件内请使用 `textContent` 或 React 的一般文本节点呈现用户输入。
+
+请参阅[完整团队卡片契约](card-contract.zh-CN.md)了解票据生命周期、格式、错误与重试。`pending` 没有最终分享结果通知。开发时使用[额外能力检查器](author-tooling.zh-CN.md)验证已知权限、最低 Host API 和依赖能力。`ctx.has()` 反映启用时核准的能力；后续请求仍可能因撤权失败。

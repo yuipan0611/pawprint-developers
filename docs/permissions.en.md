@@ -1,6 +1,6 @@
 # Versions and Permissions
 
-[繁體中文](permissions.md) · **English** · [简体中文](permissions.zh-CN.md)
+[繁體中文](permissions.md) · **English** · [简体中文](permissions.zh-CN.md) · [日本語](permissions.ja.md)
 
 [Developer home](../README.en.md) · [SDK guide](sdk-guide.en.md) · [Testing](testing.en.md)
 
@@ -47,3 +47,5 @@ Sharing works on the main board of the connected team. A draft based on a sticky
 - On a version conflict, read the card again and show a new preview. If the result is unknown after submission, inspect the board first or use Desktop to retry the original operation.
 - Other members can view the web preview, move the card, and reopen the board. Editing task content requires a compatible plugin. If a preview is unavailable, the web board shows the plugin ID and a message.
 - Arbitrary files, terminals, and external network requests are outside the plugin's capabilities. Render user input with `textContent` or regular React text nodes.
+
+Read the [complete card contract](card-contract.en.md) for tickets, text rules, errors and retry handling. `pending` does not expose the final outcome. Use the [additional author checker](author-tooling.en.md) for known permissions, minimum Host API and capability dependencies. `ctx.has()` reflects capabilities granted at activation; later requests may still be revoked.

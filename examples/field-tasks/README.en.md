@@ -1,6 +1,6 @@
 # Task List · studio.tasks 0.1.0
 
-[繁體中文](README.md) · **English** · [简体中文](README.zh-CN.md)
+[繁體中文](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [Developer home](../../README.en.md) · [Package](../../packages/studio.tasks.paw) · [Permissions](../../docs/permissions.en.md)
 
@@ -16,7 +16,7 @@ npm ls --depth=0
 npm run build
 ```
 
-The build outputs `studio.tasks.paw`. Its only direct dependencies are the SDK and TypeScript for development. To start a new plain DOM project from the SDK archive, follow the [SDK guide](../../docs/sdk-guide.en.md#team-text-cards) and use `npx --no-install pawplugin init studio.tasks dom` in a new folder after installing the archive. If you copied this example's source files, you can build them directly.
+The build outputs `studio.tasks.paw`. Its only direct dependencies are the SDK and TypeScript for development. To start a new plain DOM project from the SDK archive, follow the [SDK guide](../../docs/sdk-guide.en.md#team-text-cards) and use its full generated-project workflow. If you copied this example's source files, you can build them directly.
 
 ## Install and use
 
@@ -29,3 +29,5 @@ The build outputs `studio.tasks.paw`. Its only direct dependencies are the SDK a
 ## Validation scope
 
 The same implementer built this example from the SDK in an isolated folder and verified it using two synthetic accounts on one Mac. An independent developer trial, two-device collaboration, and production sign-in remain to be verified. See the [manual checks](../../docs/testing.en.md#manual-checks).
+
+The [team-card contract](../../docs/card-contract.en.md) covers `pending`, ticket lifecycle, cancellation, conflicts and text format. Follow the [author tooling and acceptance](../../docs/author-tooling.en.md) to test your own plugin.

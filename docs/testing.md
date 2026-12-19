@@ -1,10 +1,12 @@
 # 安裝、驗證與排錯
 
-**繁體中文** · [English](testing.en.md) · [简体中文](testing.zh-CN.md)
+**繁體中文** · [English](testing.en.md) · [简体中文](testing.zh-CN.md) · [日本語](testing.ja.md)
 
 [開發者首頁](../README.md) · [權限與相容性](permissions.md) · [SDK 指南](sdk-guide.md)
 
 ## 先核對檔案
+
+先依[固定版下載與摘要](author-tooling.md)取得開發包。
 
 從開發包根目錄執行。macOS 可用第一行只比對三份檔案。第二行會在臨時目錄重建兩套範本和兩個範例，首次執行需能下載 npm 相依套件。
 
@@ -13,14 +15,14 @@ shasum -a 256 -c checksums.sha256
 npm run verify
 ```
 
-[檢查程式](../tools/verify.ts)核對 [SDK](../sdk/README.md)、GitGraph 和任務清單的 SHA-256，再逐項執行 `npm ci --ignore-scripts`、TypeScript 檢查、CLI 打包與驗包。最後比對兩個範例新建的 `.paw` 與隨附安裝包。修改範例以後，安裝包比對可能不同。開發自己的版本時，可在該專案單獨執行 `npm run build`。
+[檢查程式](../tools/verify.ts)核對 [SDK](../sdk/README.md)、GitGraph 和任務清單的 SHA-256，再逐項執行 `npm ci --ignore-scripts`、TypeScript 檢查、CLI 打包與驗包。最後比對兩個範例新建的 `.paw` 與隨附安裝包。另外重建 DOM／React 新專案，檢查能力、執行合成測試及建置最小卡片面板。修改範例以後，安裝包比對可能不同。開發自己的版本時，可在該專案單獨執行 `npm run build`。
 
 ## 安裝與開發
 
-1. 確認來源可信。開啟 Pawprint Desktop 0.3.0，在「外掛 → 安裝套件」選取 [GitGraph](../packages/pawprint.gitgraph.paw) 或[任務清單](../packages/studio.tasks.paw)。安裝包未簽章，摘要只用來核對檔案內容。
+1. 確認來源可信。由[預覽申請](author-tooling.md)取得相容的 Pawprint Desktop 0.3.0 並開啟，在「外掛 → 安裝套件」選取 [GitGraph](../packages/pawprint.gitgraph.paw) 或[任務清單](../packages/studio.tasks.paw)。安裝包未簽章，摘要只用來核對檔案內容。
 2. 檢查外掛 ID、版本、工作區與[必要能力](permissions.md)，確認後再啟用。測試拒絕授權及撤權時，舊資料不應繼續顯示。
 3. 開發期間可在範本專案執行 `npm run dev`，從 Desktop 的開發者模式選取含 `manifest.json` 的專案資料夾。建置完成後按「重新載入」。若改動宣告，先重新啟動建置工具。
-4. 發給其他人試用前，在專案執行 `npm run build`。用乾淨的設定檔安裝產出的 `.paw`，核對啟用、停用、重開和移除。請使用合成資料。
+4. 發給其他人試用前，在專案執行 `npm run build` 和 `npm test`。用乾淨的設定檔安裝產出的 `.paw`，核對啟用、停用、重開和移除。請使用合成資料。
 
 ## 操作檢查
 
@@ -46,3 +48,5 @@ npm run verify
 ## 驗證範圍
 
 開發包可在個別專案中重建。先前的桌面驗證使用 Apple Silicon Mac、合成資料、同機兩個帳號與模擬登入提供者。`npm run verify` 僅驗檔案與建置流程。真人獨立試作、跨兩台實機的協作及正式服務登入仍待驗。
+
+固定版本、能力及型別檢查、測試替身、`pending` 結果不明、Desktop 取得方式及雙裝置完整驗收見[作者工具與獨立驗收](author-tooling.md)。團隊卡片的具體錯誤與重試規則見[卡片契約](card-contract.md)。

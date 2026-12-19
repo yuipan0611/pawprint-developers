@@ -1,10 +1,12 @@
 # 安装、验证与故障排查
 
-[繁體中文](testing.md) · [English](testing.en.md) · **简体中文**
+[繁體中文](testing.md) · [English](testing.en.md) · **简体中文** · [日本語](testing.ja.md)
 
 [开发者首页](../README.zh-CN.md) · [权限与兼容性](permissions.zh-CN.md) · [SDK 指南](sdk-guide.zh-CN.md)
 
 ## 先核对文件
+
+先按[固定版本下载与摘要](author-tooling.zh-CN.md)获取开发包。
 
 在开发包根目录运行。macOS 可用第一行检查三份文件的 SHA-256。第二行会在临时目录重建两套模板和两个示例，首次运行需能下载 npm 依赖。
 
@@ -15,12 +17,14 @@ npm run verify
 
 [检查程序](../tools/verify.ts)核对 [SDK](../sdk/README.zh-CN.md)、GitGraph 和任务清单的 SHA-256，再逐项运行 `npm ci --ignore-scripts`、TypeScript 检查、CLI 打包与验证安装包。最后比对两个示例新建的 `.paw` 与随附安装包。修改示例以后，安装包比对可能不同。开发自己的版本时，可在该项目单独运行 `npm run build`。
 
+验证工具还会重建 DOM／React 新项目，检查能力、运行模拟测试及构建最小卡片面板。
+
 ## 安装与开发
 
 1. 确认来源可信。打开 Pawprint Desktop 0.3.0，在「外掛 → 安裝套件」选择 [GitGraph](../packages/pawprint.gitgraph.paw) 或[任务清单](../packages/studio.tasks.paw)。安装包未签名，摘要只用来核对文件内容。
 2. 检查插件 ID、版本、工作区与[必要能力](permissions.zh-CN.md)，确认后再启用。测试拒绝授权及撤权时，旧数据不应继续显示。
 3. 开发期间可在模板项目运行 `npm run dev`，从 Desktop 的开发者模式选择含 `manifest.json` 的项目文件夹。构建完成后按「重新載入」。若改动声明，先重新启动构建工具。
-4. 发给其他人试用前，在项目运行 `npm run build`。用干净的配置文件安装产出的 `.paw`，核对启用、停用、重新打开和移除。请使用合成数据。
+4. 发给其他人试用前，在项目运行 `npm run build` 和 `npm test`。用干净的配置文件安装产出的 `.paw`，核对启用、停用、重新打开和移除。请使用合成数据。
 
 ## 操作检查
 
@@ -46,3 +50,5 @@ npm run verify
 ## 验证范围
 
 开发包可在个别项目中重建。先前的桌面验证使用 Apple Silicon Mac、合成数据、同机两个账号与模拟登录服务。`npm run verify` 仅验文件与构建流程。独立开发者试用、跨两台实机的协作及正式服务登录仍待验。
+
+固定版本、能力和类型检查、模拟宿主、`pending` 结果不明、Desktop 获取方式及双设备完整验收请参阅[作者工具与独立验收](author-tooling.zh-CN.md)。团队卡片的具体错误与重试规则见[卡片契约](card-contract.zh-CN.md)。

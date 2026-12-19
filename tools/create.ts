@@ -25,6 +25,8 @@ const sum = 'sha512-' + createHash('sha512').update(bytes).digest('base64');
 if (!pin.integrity.split(' ').includes(sum)) throw Error('SDK 摘要與鎖檔不符。');
 
 meta.scripts.build = meta.scripts.build.replace(manifest.id + '.paw', id + '.paw');
+meta.scripts.check += ' && node tools/check-author.ts manifest.json';
+meta.scripts.test = 'node --test testing/author-support.test.ts';
 manifest.id = meta.name = lock.name = lock.packages[''].name = id;
 meta.devDependencies[pkg] = lock.packages[''].devDependencies[pkg] = pin.resolved = 'file:' + archive;
 
@@ -36,8 +38,13 @@ try {
   process.exit(1);
 }
 mkdirSync(join(dest, 'src'));
+mkdirSync(join(dest, 'tools'));
+mkdirSync(join(dest, 'testing'));
 for (const name of ['tsconfig.json', '.gitignore', 'src/main.tsx', 'src/panel.html']) {
   copyFileSync(join(src, name), join(dest, name));
+}
+for (const name of ['tools/check-author.ts', 'testing/card-payload.ts', 'testing/mock-host.ts', 'testing/author-support.test.ts', 'testing/team-card-panel.tsx']) {
+  copyFileSync(join(kit, name), join(dest, name));
 }
 for (const [name, obj] of Object.entries({
   'package.json': meta, 'package-lock.json': lock, 'manifest.json': manifest,
@@ -45,4 +52,4 @@ for (const [name, obj] of Object.entries({
   writeFileSync(join(dest, name), JSON.stringify(obj, null, 2) + '\n');
 }
 writeFileSync(join(dest, archive), bytes);
-console.log('已建立 ' + id + '。請執行\n\ncd ' + id + '\nnpm ci --ignore-scripts\nnpm run build\n');
+console.log('已建立 ' + id + '。請執行\n\ncd ' + id + '\nnpm ci --ignore-scripts\nnpm run build\nnpm test\n');
