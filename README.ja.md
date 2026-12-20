@@ -2,9 +2,45 @@
 
 [繁體中文](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-**開発キット 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-19 開発キットプレビュー
+**[チーム用スターター ZIP をダウンロード](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)**　·　[SHA-256](starters/pawprint-team-starter-sdk-1.2.0.zip.sha256)　·　[Windows テスト結果](https://github.com/yuipan0611/pawprint-developers/actions/workflows/team-starter.yml)
 
-TypeScript で Pawprint Desktop のサイドバーパネルとコマンドを作成できます。SDK、素の DOM と React のテンプレート、再ビルド可能な二つのサンプル、インストール可能な `.paw`、開発者向け検証ツールを同梱しています。
+TypeScript で Pawprint Desktop のサイドバーパネルとコマンドを作成できます。チーム用スターターなら、手元の PC でビルドとモックテストを試せます。
+
+## Windows でプラグインをビルドする
+
+[Node.js 24](https://nodejs.org/en/download) をインストールして ZIP を展開し、`team.hello` フォルダーでコマンドプロンプトを開きます。初回は npm への接続が必要です。
+
+```bat
+npm.cmd ci --ignore-scripts
+npm.cmd run build
+npm.cmd test
+```
+
+**成功の目安**　`team.hello.paw` が生成され、4 件のテストが通ります。`src/main.tsx` の編集後は最後の 2 行を再実行します。macOS では `npm.cmd` を `npm` に置き換えてください。
+
+## プラグインとボードのつながり
+
+```mermaid
+flowchart LR
+    P["プラグインパネル"] --> S["Plugin SDK"]
+    S -.->|ローカルテスト| M["モック環境"]
+    S -->|.paw を導入| D["Pawprint Desktop"]
+    D -->|本人が共有を承認| B["チームボード"]
+    classDef local fill:#e6f4ef,stroke:#35846c,color:#113e32
+    classDef live fill:#e8f0fc,stroke:#4675ab,color:#163557
+    classDef stub fill:#fff2d9,stroke:#b77916,color:#613d0c
+    class P,S local
+    class D,B live
+    class M stub
+```
+
+スターターは挨拶を表示します。カードを共有するプラグインは、まず下書きを提案します。Desktop で本人が承認するとボードに送られます。 [共有の流れを見る](docs/author-tooling.ja.md#team-card-flow)
+
+**動作確認の依頼**　互換性のある Desktop を使えるメンバーに `.paw` とテスト結果を渡し、インストール、権限、共有を実際のアプリで確認します。
+
+## 開発キットと参考資料
+
+スターターには SDK、DOM テンプレート、テストが含まれています。React を使う場合や新規プロジェクトの作成には下記の開発キットをお使いください。
 
 | 目的 | 入口 |
 |---|---|
@@ -15,6 +51,11 @@ TypeScript で Pawprint Desktop のサイドバーパネルとコマンドを作
 | チームカードの詳細な契約 | [API・ticket・エラー・形式](docs/card-contract.ja.md) |
 | 開発者ツールと実ホストの受入 | [固定版入手・パネル環境・権限チェッカー・モック・Desktop 申請](docs/author-tooling.ja.md) |
 | テストと配布 | [版と権限](docs/permissions.ja.md) · [インストール・検証・トラブル対処](docs/testing.ja.md) · [SHA-256](checksums.sha256) |
+
+<details>
+<summary>開発キットの導入、プロジェクト作成、配布手順を表示</summary>
+
+**開発キット 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-19 開発キットプレビュー
 
 ## 開発キットを入手する
 
@@ -77,3 +118,5 @@ cd pawprint-developers
 自作プラグインは `npm run build` と `npm test` を実行し、クリーンな Desktop 設定でインストールします。合成データで起動、任意権限拒否、無効化、再有効化、削除を確認します。検証済み `.paw` と SHA-256 を信頼できるテスターに渡せます。ソースを配布する場合はロックファイルと一致する SDK アーカイブを同梱してください。
 
 ビルドとモック検証の範囲、実 Desktop、チーム共有と受入手順は [インストールと検証](docs/testing.ja.md) に記載しています。
+
+</details>

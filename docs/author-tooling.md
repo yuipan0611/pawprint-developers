@@ -62,6 +62,32 @@ npm test
 
 ## 真實 Desktop 與兩台裝置的驗收
 
+<a id="team-card-flow"></a>
+
+```mermaid
+sequenceDiagram
+    actor U as 使用者
+    participant D as Pawprint Desktop
+    participant P as 外掛面板
+    participant B as 團隊白板
+    U->>D: 選取一張卡並授權
+    P->>D: selection.read()
+    D-->>P: 交付選取內容與票券
+    P->>D: card.propose()
+    D-->>P: pending
+    D->>U: 顯示待確認預覽
+    alt 取消
+        U->>D: 取消
+        D->>D: 捨棄草稿，不寫入
+    else 確認分享
+        U->>D: 確認分享
+        D->>B: 核對權限與來源版本
+        B-->>D: 允許時寫入，否則回報失敗
+    end
+```
+
+`pending` 只表示草稿已送到 Desktop。確認分享後，請另一位組員在網頁重開白板，核對只有一張卡、文字正確。
+
 測試者 A 使用固定版 Desktop、本開發包製作的自訂外掛；測試者 B 在另一台裝置使用 Web，兩人登入不同的合成測試帳號並加入同一支援 `cardApi: 1` 的團隊，B 全程不安裝外掛。若環境缺失，保留本機建置和替身測試結果，以下項目標為待驗。
 
 | 操作 | 預期行為 |

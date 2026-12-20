@@ -62,6 +62,32 @@ npm test
 
 ## 真实 Desktop 与两台设备的验收
 
+<a id="team-card-flow"></a>
+
+```mermaid
+sequenceDiagram
+    actor U as 用户
+    participant D as Pawprint Desktop
+    participant P as 插件面板
+    participant B as 团队白板
+    U->>D: 选取一张卡片并授权
+    P->>D: selection.read()
+    D-->>P: 返回所选内容与票据
+    P->>D: card.propose()
+    D-->>P: pending
+    D->>U: 显示待确认预览
+    alt 取消
+        U->>D: 取消
+        D->>D: 丢弃草稿，不写入
+    else 确认分享
+        U->>D: 确认分享
+        D->>B: 核对权限与来源版本
+        B-->>D: 通过则写入，否则报告失败
+    end
+```
+
+`pending` 只表示草稿已送到 Desktop。确认分享后，请另一位组员在网页重新打开白板，核对只有一张卡片且文字正确。
+
 测试人员 A 使用固定版 Desktop、用本开发包开发的自定义插件；测试人员 B 在另一台设备使用 Web，两人登录不同的合成测试账号并加入同一支持 `cardApi: 1` 的团队，B 全程不安装插件。若环境缺失，保留本地构建和模拟测试结果，以下项目标为待验。
 
 | 操作 | 预期行为 |

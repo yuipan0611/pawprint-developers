@@ -2,9 +2,45 @@
 
 **繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-**開發包 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-19 開發包預覽
+**[下載小組起始包 ZIP](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)**　·　[檔案校驗碼](starters/pawprint-team-starter-sdk-1.2.0.zip.sha256)　·　[Windows 測試紀錄](https://github.com/yuipan0611/pawprint-developers/actions/workflows/team-starter.yml)
 
-用 TypeScript 為 Pawprint Desktop 製作側欄面板和指令。這份開發包包含 SDK、原生 DOM 與 React 範本、兩個可重建的範例，以及可直接安裝的 `.paw`。你只想試用現成範例時，可直接從「安裝範例」開始。
+用 TypeScript 寫 Pawprint Desktop 的側欄面板和指令。從小組起始包開始，在自己的電腦上就能完成第一次建置和模擬測試。
+
+## 在 Windows 做出第一個外掛
+
+安裝 [Node.js 24](https://nodejs.org/en/download)，解壓縮 ZIP，在 `team.hello` 資料夾開啟命令提示字元。第一次安裝需連到 npm。
+
+```bat
+npm.cmd ci --ignore-scripts
+npm.cmd run build
+npm.cmd test
+```
+
+**成功時會看到** `team.hello.paw` 和 4 項測試通過。修改 `src/main.tsx` 後，重跑最後兩行。macOS 請把 `npm.cmd` 換成 `npm`。
+
+## 外掛如何連到白板？
+
+```mermaid
+flowchart LR
+    P["外掛面板"] --> S["Plugin SDK"]
+    S -.->|本機測試| M["模擬桌面程式"]
+    S -->|安裝 .paw| D["Pawprint Desktop"]
+    D -->|本人確認分享| B["團隊白板"]
+    classDef local fill:#e6f4ef,stroke:#35846c,color:#113e32
+    classDef live fill:#e8f0fc,stroke:#4675ab,color:#163557
+    classDef stub fill:#fff2d9,stroke:#b77916,color:#613d0c
+    class P,S local
+    class D,B live
+    class M stub
+```
+
+起始範例只顯示問候語。若要分享卡片，外掛先提出草稿，使用者在 Desktop 確認後才送到團隊白板。 [看分享流程圖](docs/author-tooling.md#team-card-flow)
+
+**交給組員測試**　把 `.paw` 和測試結果交給有相容 Desktop 的組員。安裝、授權與分享要在實際程式中確認。
+
+## 完整開發包與參考資料
+
+小組起始包已內含 SDK、原生 DOM 範本及測試。要從零建立自己的專案或使用 React，請用下方的完整開發包。
 
 | 想做的事 | 從這裡開始 |
 |---|---|
@@ -15,6 +51,11 @@
 | 團隊卡片完整契約 | [API、票券、錯誤與資料格式](docs/card-contract.md) |
 | 作者工具與真實宿主驗收 | [固定版下載、面板環境、能力檢查、測試替身及 Desktop 申請](docs/author-tooling.md) |
 | 測試及交付 | [版本與權限](docs/permissions.md) · [安裝、驗證與排錯](docs/testing.md) · [SHA-256 摘要](checksums.sha256) |
+
+<details>
+<summary>展開完整開發包的安裝、建立專案與交付步驟</summary>
+
+**開發包 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-19 開發包預覽
 
 ## 取得開發包
 
@@ -77,3 +118,5 @@ cd pawprint-developers
 交付自製外掛前，請在自己的專案執行 `npm run build` 和 `npm test`，再用乾淨的 Desktop 設定檔安裝產物。以合成資料驗證開啟、拒絕選用權限、停用、重新啟用及移除。可將驗過的 `.paw` 與檔案 SHA-256 交給可信的試用者。若要一起交付原始碼，附上鎖檔與相符的 SDK 壓縮檔。
 
 建置驗證只涵蓋檔案及打包。桌面操作、團隊分享及先前驗收的環境請見 [安裝、驗證與排錯](docs/testing.md)。
+
+</details>

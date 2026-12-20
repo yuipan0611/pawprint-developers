@@ -2,9 +2,45 @@
 
 [繁體中文](README.md) · [English](README.en.md) · **简体中文** · [日本語](README.ja.md)
 
-**开发包 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-19 开发包预览
+**[下载小组起始包 ZIP](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)**　·　[文件校验码](starters/pawprint-team-starter-sdk-1.2.0.zip.sha256)　·　[Windows 测试记录](https://github.com/yuipan0611/pawprint-developers/actions/workflows/team-starter.yml)
 
-用 TypeScript 为 Pawprint Desktop 制作侧栏面板和指令。这份开发包包含 SDK、原生 DOM 与 React 模板、两个可重建的示例，以及可直接安装的 `.paw`。你只想试用现成示例时，可直接从“安装示例”开始。
+用 TypeScript 开发 Pawprint Desktop 的侧边栏面板和命令。使用小组起始包，在自己的电脑上就能完成首次构建和模拟测试。
+
+## 在 Windows 上构建第一个插件
+
+安装 [Node.js 24](https://nodejs.org/en/download)，解压 ZIP，在 `team.hello` 目录打开命令提示符。首次安装需要连接 npm。
+
+```bat
+npm.cmd ci --ignore-scripts
+npm.cmd run build
+npm.cmd test
+```
+
+**预期结果**　生成 `team.hello.paw`，4 项测试通过。修改 `src/main.tsx` 后重新运行最后两行。macOS 请将 `npm.cmd` 换成 `npm`。
+
+## 插件如何连接白板？
+
+```mermaid
+flowchart LR
+    P["插件面板"] --> S["Plugin SDK"]
+    S -.->|本地测试| M["模拟桌面程序"]
+    S -->|安装 .paw| D["Pawprint Desktop"]
+    D -->|用户确认分享| B["团队白板"]
+    classDef local fill:#e6f4ef,stroke:#35846c,color:#113e32
+    classDef live fill:#e8f0fc,stroke:#4675ab,color:#163557
+    classDef stub fill:#fff2d9,stroke:#b77916,color:#613d0c
+    class P,S local
+    class D,B live
+    class M stub
+```
+
+起始示例只显示问候语。要分享卡片，插件先提交草稿，用户在 Desktop 中确认后才会发送到团队白板。 [查看分享流程图](docs/author-tooling.zh-CN.md#team-card-flow)
+
+**交给组员测试**　把 `.paw` 和测试结果交给有兼容版 Desktop 的组员。安装、授权和分享需要在实际程序中验证。
+
+## 完整开发包和参考资料
+
+小组起始包已包含 SDK、原生 DOM 模板和测试。如需从头创建项目或使用 React，请用下方的完整开发包。
 
 | 想做的事 | 从这里开始 |
 |---|---|
@@ -15,6 +51,11 @@
 | 团队卡片完整契约 | [API、票据、错误及数据格式](docs/card-contract.zh-CN.md) |
 | 作者工具与真实宿主验收 | [固定版下载、面板环境、能力检查、模拟宿主、Desktop 申请](docs/author-tooling.zh-CN.md) |
 | 测试及交付 | [版本与权限](docs/permissions.zh-CN.md) · [安装、验证与故障排查](docs/testing.zh-CN.md) · [SHA-256 摘要](checksums.sha256) |
+
+<details>
+<summary>展开完整开发包的安装、项目创建与交付步骤</summary>
+
+**开发包 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-19 开发包预览
 
 ## 获取开发包
 
@@ -77,3 +118,5 @@ cd pawprint-developers
 交付自制插件前，请在自己的项目运行 `npm run build` 和 `npm test`，再用干净的 Desktop 配置文件安装产物。以合成数据验证打开、拒绝可选权限、停用、重新启用及移除。可将验过的 `.paw` 与文件 SHA-256 交给可信的试用者。若要一起交付源代码，附上锁文件与相符的 SDK 压缩包。
 
 构建验证只涵盖文件及打包。桌面操作、团队分享及先前验收的环境请见 [安装、验证与故障排查](docs/testing.zh-CN.md)。
+
+</details>

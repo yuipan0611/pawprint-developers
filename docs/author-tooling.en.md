@@ -62,6 +62,32 @@ The included `testing/` runs offline once dependencies are installed. [mock-host
 
 ## Real Desktop and two-device acceptance
 
+<a id="team-card-flow"></a>
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant D as Pawprint Desktop
+    participant P as Plugin panel
+    participant B as Team board
+    U->>D: Select a card and grant access
+    P->>D: selection.read()
+    D-->>P: Return selection and ticket
+    P->>D: card.propose()
+    D-->>P: pending
+    D->>U: Preview the draft
+    alt Cancel
+        U->>D: Cancel
+        D->>D: Discard the draft without writing
+    else Confirm sharing
+        U->>D: Confirm sharing
+        D->>B: Check access and source version
+        B-->>D: Save if valid or report failure
+    end
+```
+
+`pending` means Desktop has a draft. After confirmation, ask a teammate to reopen the board in a browser and check that the card appears once with the expected text.
+
 Tester A uses a fixed Desktop build and a custom plugin built with this kit. Tester B uses Web on another device. Two separate synthetic test accounts join the same `cardApi: 1` team. B never installs the plugin. If the environment is unavailable, retain build and mock test results and mark the following pending.
 
 | Action | Expected result |

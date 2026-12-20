@@ -62,6 +62,32 @@ React では `dom` を `react` に変更します。作成ツールは SDK、ロ
 
 ## 実 Desktop と二台の端末での受入
 
+<a id="team-card-flow"></a>
+
+```mermaid
+sequenceDiagram
+    actor U as 利用者
+    participant D as Pawprint Desktop
+    participant P as プラグイン
+    participant B as チームボード
+    U->>D: カードを選んで許可
+    P->>D: selection.read()
+    D-->>P: 選択内容とチケットを返す
+    P->>D: card.propose()
+    D-->>P: pending
+    D->>U: プレビューを表示
+    alt キャンセル
+        U->>D: キャンセル
+        D->>D: 書き込まずに下書きを破棄
+    else 共有を承認
+        U->>D: 共有を承認
+        D->>B: 権限と元の版を確認
+        B-->>D: 有効なら保存し、無効ならエラーを返す
+    end
+```
+
+`pending` は Desktop が下書きを受け取った状態です。承認後に別のメンバーがブラウザーでボードを開き直し、正しい内容のカードが 1 枚だけ表示されることを確認します。
+
 テスター A は固定版 Desktop とキットで作成したプラグインを使用し、B は別端末で Web を使用します。異なる二つの合成テストアカウントで同じ `cardApi: 1` チームに参加し、B はプラグインをインストールしません。環境を利用できない場合はビルドとモック結果を保存し、以下を未検証とします。
 
 | 操作 | 期待する結果 |

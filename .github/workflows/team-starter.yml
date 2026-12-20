@@ -1,0 +1,60 @@
+name: Team starter on Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'starters/*.zip'
+      - 'starters/*.zip.sha256'
+      - '.github/workflows/team-starter.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the ZIP and the bundled SDK
+        shell: pwsh
+        run: |
+          $zip = 'starters/pawprint-team-starter-sdk-1.2.0.zip'
+          $expected = ((Get-Content "$zip.sha256" -Raw) -split '\s+')[0]
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) {
+            throw 'Starter ZIP checksum mismatch'
+          }
+          $dest = Join-Path $env:RUNNER_TEMP 'pawprint-team-starter'
+          Expand-Archive -LiteralPath $zip -DestinationPath $dest
+          $project = Join-Path $dest 'team.hello'
+          $sdk = 'pawprint-plugin-sdk-1.2.0.tgz'
+          if ((Get-FileHash "$project/$sdk").Hash -ne (Get-FileHash "sdk/$sdk").Hash) {
+            throw 'Bundled SDK differs from the repository SDK'
+          }
+          "STARTER_DIR=$project" >> $env:GITHUB_ENV
+      - name: Install locked dependencies
+        working-directory: ${{ env.STARTER_DIR }}
+        run: npm.cmd ci --ignore-scripts --no-audit --no-fund
+      - name: Build and verify the plugin
+        working-directory: ${{ env.STARTER_DIR }}
+        run: npm.cmd run build
+      - name: Run synthetic tests
+        working-directory: ${{ env.STARTER_DIR }}
+        run: npm.cmd test
+      - name: Clean up the starter
+        if: always()
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'pawprint-team-starter'
+          if (Test-Path -LiteralPath $dest) {
+            Remove-Item -LiteralPath $dest -Recurse -Force
+          }
+          if (Test-Path -LiteralPath $dest) { throw 'Starter cleanup failed' }

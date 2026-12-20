@@ -2,9 +2,45 @@
 
 [繁體中文](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-**Developer kit 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · Developer kit preview, December 19, 2026
+**[Download the team starter ZIP](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)**　·　[SHA-256](starters/pawprint-team-starter-sdk-1.2.0.zip.sha256)　·　[Windows test runs](https://github.com/yuipan0611/pawprint-developers/actions/workflows/team-starter.yml)
 
-Build sidebar panels and commands for Pawprint Desktop with TypeScript. This kit includes the SDK, plain DOM and React templates, two buildable examples, and ready-to-install `.paw` packages. If you only want to try an existing plugin, start with “Install an example.”
+Build sidebar panels and commands for Pawprint Desktop in TypeScript. The team starter runs locally with a mock host.
+
+## Build a plugin on Windows
+
+Install [Node.js 24](https://nodejs.org/en/download), unzip the starter and open Command Prompt in `team.hello`. The first install needs access to npm.
+
+```bat
+npm.cmd ci --ignore-scripts
+npm.cmd run build
+npm.cmd test
+```
+
+**Expected result**　`team.hello.paw` and four passing tests. After editing `src/main.tsx`, rerun the last two commands. On macOS, use `npm` in place of `npm.cmd`.
+
+## How does the plugin reach the board?
+
+```mermaid
+flowchart LR
+    P["Plugin panel"] --> S["Plugin SDK"]
+    S -.->|Local tests| M["Mock host"]
+    S -->|Install .paw| D["Pawprint Desktop"]
+    D -->|User confirms| B["Team board"]
+    classDef local fill:#e6f4ef,stroke:#35846c,color:#113e32
+    classDef live fill:#e8f0fc,stroke:#4675ab,color:#163557
+    classDef stub fill:#fff2d9,stroke:#b77916,color:#613d0c
+    class P,S local
+    class D,B live
+    class M stub
+```
+
+The starter displays a greeting. A plugin that shares cards proposes a draft first. Desktop sends it to the board only after the user confirms. [See the sharing sequence](docs/author-tooling.en.md#team-card-flow)
+
+**Hand off for testing**　Send the `.paw` file and test results to a teammate with a compatible Desktop build. Verify installation, permissions and sharing in the app.
+
+## Full kit and reference
+
+The team starter includes the SDK, a DOM template and tests. Use the full kit below for React or to generate a new project.
 
 | What you want to do | Where to start |
 |---|---|
@@ -15,6 +51,11 @@ Build sidebar panels and commands for Pawprint Desktop with TypeScript. This kit
 | Team card contract | [API, tickets, errors and text format](docs/card-contract.en.md) |
 | Author tools and real-host acceptance | [Versioned downloads, panel runtime, capability checker, mock host and Desktop access](docs/author-tooling.en.md) |
 | Test and deliver | [Versions and permissions](docs/permissions.en.md) · [Installation, testing, and troubleshooting](docs/testing.en.md) · [SHA-256 checksums](checksums.sha256) |
+
+<details>
+<summary>Show full kit setup, project creation and delivery steps</summary>
+
+**Developer kit 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · Developer kit preview, December 19, 2026
 
 ## Get the kit
 
@@ -77,3 +118,5 @@ Run `npm run verify` from the kit root. It checks three SHA-256 hashes, rebuilds
 Before delivering your own plugin, run `npm run build` and `npm test` in its project and install the output in a clean Desktop profile. Use synthetic data to check opening, declining optional permissions, disabling, re-enabling, and removing the plugin. You can give trusted testers the verified `.paw` and its SHA-256 checksum. For source handoff, include the lockfile and matching SDK archive.
 
 The build check covers files and packaging. For Desktop operations, team sharing, and the scope of earlier validation, see [Installation, testing, and troubleshooting](docs/testing.en.md).
+
+</details>
