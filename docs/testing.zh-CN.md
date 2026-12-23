@@ -19,7 +19,7 @@ npm run build
 npm test
 ```
 
-`npm test` 运行 `testing` 里的文件。它们加载真的 SDK，并用模拟的 Desktop [mock-host.ts](../testing/mock-host.ts) 代替主程序。它只在内存里放虚构数据，不连到任何地方。
+`npm test` 运行 `testing` 里所有文件名以 `.test.ts` 结尾的文件，新增的文件也会自动运行。它们加载真的 SDK，并用模拟的 Desktop [mock-host.ts](../testing/mock-host.ts) 代替主程序。它只在内存里放虚构数据，不连到任何地方。
 
 | 控制项 | 模拟什么 |
 |---|---|
@@ -32,12 +32,63 @@ npm test
 | `host.confirm()` | 用户确认。返回 `created`、`updated`、`conflict` 或 `no-draft`。 |
 | `host.cancel()` | 用户取消 |
 | `host.publications` | 到目前为止确认过的全部内容 |
-| `host.command(id)` | 用户按下命令 |
+| `host.command(id)` | 用户按下命令。和 Desktop 一样，会先清掉已允许的卡片和草稿。 |
 | `host.stop()` | Desktop 停止面板 |
 
 [author-support.test.ts](../testing/author-support.test.ts) 演示怎么把它接到 SDK。`window.extension` 只能像这个文件一样用在测试，插件代码必须使用 `ctx`。
 
-模拟的 Desktop 不包含 Git 历史，调用一律得到 `denied`。它也不包含沙盒、大小和时间上限，以及布局。
+模拟的 Desktop 不包含 Git 历史，调用一律得到 `denied`。它也不包含沙盒、大小和时间上限，以及布局。Git 插件请用下面的方法测试。
+
+### 测试自己的代码
+
+把逻辑放在 `src` 的独立文件，写成接收 `ctx` 的函数。测试时传入虚构的 `ctx`，读 Git 的插件也用这个方法。
+
+`src/authors.ts`：
+
+```ts
+import type { Context } from '@pawprint/plugin-sdk';
+
+export async function countAuthors(ctx: Context) {
+  const { git } = await ctx.workspace();
+  if (!git) return 0;
+  const page = await ctx.git.history(git.workspace);
+  return new Set(page.rows.map((row) => row.author)).size;
+}
+```
+
+`testing/authors.test.ts`：
+
+```js
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { countAuthors } from '../src/authors.ts';
+
+test('counts each author once', async () => {
+  const rows = [{ author: 'A' }, { author: 'B' }, { author: 'A' }];
+  const ctx = {
+    workspace: async () => ({ name: 'Demo', git: { workspace: 'w1', name: 'demo' } }),
+    git: { history: async () => ({ rows, next: null }) },
+  };
+  assert.equal(await countAuthors(ctx), 2);
+});
+```
+
+- 自己的文件互相导入时要写出 `.ts`，Node.js 才找得到。
+- 要测整个面板，请用虚构的页面加载构建后的 `dist/main.js`。[起始项目](../starters/pawprint-team-starter-sdk-1.2.0.zip)的 `testing/starter-panel.test.ts` 是完整示例。
+
+### 起始项目和旧项目的差异
+
+起始项目 ZIP 和你以前创建的项目，用的是较旧的模板和测试工具。请自己修改这几处：
+
+- `npm test` 只运行 `package.json` 里列出的文件，新增的测试不会运行，结果仍显示通过。请把 `test` 改成这样，其他字段不变：
+
+  ```json
+  { "scripts": { "test": "node --test \"testing/**/*.test.ts\"" } }
+  ```
+
+- 导入路径写 `.ts` 会出现 `TS5097`。请在 `tsconfig.json` 的 `compilerOptions` 加上 `"allowImportingTsExtensions": true`。
+- DOM 模板的 `src/main.tsx` 没有接住 `ctx.workspace()` 的错误。用户授予 `workspace.active` 后，一次超时就会停止面板。请照[操作指南](guides.zh-CN.md#使用可选权限)用 `try`/`catch` 包起来。
+- 模拟的 Desktop 按命令后仍保留已允许的卡片，真的 Desktop 不会。请不要用它证明命令可以读卡或提出草稿。
 
 ## 取得 Desktop
 
@@ -61,10 +112,17 @@ shasum -a 256 -c checksums.sha256
 
 1. 增加 `manifest.json` 的 `version`。
 2. 运行 `npm run build` 和 `npm test`。
-3. 发送 `.paw` 文件、它的 SHA-256 校验和，以及一份简短的测试清单。没测的也要写明。
+3. 发送 `.paw` 文件、它的 SHA-256 校验和，以及一份简短的测试清单。没测的也要写明。校验和用下面的命令计算，和构建时打印的 `digest` 不同。在 Windows 请用 PowerShell 运行 `Get-FileHash -Algorithm SHA256 my.hello.paw`。
+
+   ```sh
+   shasum -a 256 my.hello.paw
+   ```
+
 4. 如果连源代码一起给，请附上 `package-lock.json` 和 SDK 的 `.tgz` 文件。
 
 目前没有插件商店，也不会自动更新。每个版本都由对方手动安装，并重新同意。
+
+更新时，请对方用新文件覆盖旧文件，文件名和文件夹都不变，再安装一次。放在其他路径的文件会被当成不同来源，Desktop 会以 `Invalid source mismatch` 拒绝。这时要先移除旧的插件。
 
 ## 在 Desktop 检查
 
@@ -108,6 +166,6 @@ npm run verify
 
 ## 已经测过什么
 
-- 自动：`npm run verify` 涵盖的全部内容，加上在 Windows 测试起始项目。
+- 自动：`npm run verify` 涵盖的全部内容，加上在 Windows 测试起始项目和创建工具生成的项目。
 - 手动，在一台 Apple 芯片的 Mac 上使用 Desktop 0.3.0：两个示例插件，以及两个虚构账号之间的分享。
 - 还没有：两台真实设备、登录正式服务，以及在 Desktop 0.8.0-beta.2 运行这些插件包。

@@ -89,7 +89,11 @@ export function createMockHost(permissions: string[] = ['selection.read', 'card.
       publications.push({ kind, payload: prior.payload });
       return kind;
     },
-    async command(id: string) { await listener?.({ command: id }); },
+    /** Desktop disconnects the team board before it delivers a command, so any approval and draft are gone. */
+    async command(id: string) {
+      clear();
+      await listener?.({ command: id });
+    },
     async stop() {
       clear();
       granted.clear();

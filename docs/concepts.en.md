@@ -35,7 +35,7 @@ Plugins run in Desktop only. The web board never loads plugin code. It shows a s
 3. The panel stays active until something stops it. Returning to the plugin list hides the panel, but your code keeps running.
 4. When the panel stops, `ctx` no longer works. `deactivate()` then has up to 300 ms to clean up. After a crash or an error, `deactivate()` is not called.
 
-These actions stop a panel: closing it, opening another panel of the same plugin, disabling, updating or removing the plugin, switching workspace, and quitting Desktop.
+These actions stop a panel: closing it, opening another panel of the same plugin, disabling, updating or removing the plugin, switching workspace, and quitting Desktop. Changing or clearing the Git folder also stops and disables every plugin with the permission `git.history.read`.
 
 One uncaught error or unhandled promise rejection also stops the panel. Desktop then shows `外掛已停止` (Plugin stopped) with a [stop code](errors-and-limits.en.md#panel-stop-codes). Put `try`/`catch` around every `await` in your event handlers.
 
@@ -59,7 +59,7 @@ A sandbox is a closed environment that limits what code can do. Each panel runs 
 
 | Available | Not available |
 |---|---|
-| DOM, inline styles, SVG, canvas | Network of any kind: `fetch`, WebSocket, WebRTC, remote images, remote fonts |
+| DOM, inline styles, SVG, canvas | Network of any kind: `fetch`, WebSocket, WebRTC, remote images. Font files do not load either, even as `data:` |
 | Images as `data:` URLs | Camera, microphone, screen capture, location, notifications |
 | JavaScript bundled into your package | Node.js, files, other programs, the Desktop page |
 | Memory while the panel is active | Lasting storage. `localStorage` starts empty every time |
@@ -96,7 +96,7 @@ sequenceDiagram
 
 - A **ticket** is a random value that stands for this one approval. It is not a card ID.
 - `pending` means that the draft is waiting for the user. The plugin is never told what the user decided.
-- Leaving the panel, even to return to the plugin list, disconnects the team board and drops the draft.
+- Leaving the panel, even to return to the plugin list, disconnects the team board and drops the draft. Clicking a command does the same.
 
 The exact rules are in the [card contract](card-contract.en.md).
 

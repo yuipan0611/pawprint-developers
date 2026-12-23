@@ -112,7 +112,7 @@ SDK には `pawplugin` コマンドが入っています。プロジェクトの
 | `npm run check` | `tsc --noEmit` と [check-author.ts](../tools/check-author.ts)。後者は権限の名前、バージョン、依存関係を検査します |
 | `npm run build` | `npm run check`、続けて `pawplugin pack` と `pawplugin check` |
 | `npm run dev` | `pawplugin dev` |
-| `npm test` | `testing` にあるテスト |
+| `npm test` | `testing` にある、名前が `.test.ts` で終わるすべてのテスト |
 
 ## `.paw` ファイル
 

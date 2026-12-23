@@ -45,7 +45,7 @@ try {
 | `invalid_cursor` | 游标不存在、太旧，或搭配了不同的 `ref` 或 `limit` | 从第一页重读。 |
 | `unknown_ref` | 没有这个分支或标签 | 从 `HistoryPage.refs` 选名称。 |
 | `unknown_commit` | 这个面板没有加载过那个提交 | 先加载包含它的历史页。 |
-| `too_large` | 达到下方的大小上限 | 指定一个分支，不要用 `null`，或把 `limit` 调小。 |
+| `too_large` | 通常是仓库的本地分支、远程追踪分支和标签太多。每次读取都会先列出全部，所以改 `ref` 或 `limit` 没有用。少数情况是单个提交的信息或文件列表太大。 | 插件无法绕过。请用户减少本地的分支和标签，或改选其他仓库。如果只有 `ctx.git.commit` 失败，就略过那个提交的详情。 |
 | `unavailable` | 找不到 Git、运行超过 2.2 秒，或结果不如预期 | 提供重试。 |
 
 ### 立即抛出的错误
@@ -60,8 +60,8 @@ try {
 
 | 停止代码 | 原因 |
 |---|---|
-| `activation_failed` | `activate` 失败，或任何时候出现没接住的错误、没处理的拒绝 |
-| `startup_timeout` | `activate` 没有在 5 秒内完成 |
+| `activation_failed` | `activate` 失败，或调用 `definePlugin` 之后的任何时候出现没接住的错误、没处理的拒绝 |
+| `startup_timeout` | `activate` 没有在 5 秒内完成，或代码在调用 `definePlugin` 之前就出错 |
 | `unresponsive` | 代码卡住页面约 4 秒，例如跑很长的循环 |
 | `crashed` | 页面的进程结束，例如内存不足 |
 | `load_failed` | 页面加载失败 |

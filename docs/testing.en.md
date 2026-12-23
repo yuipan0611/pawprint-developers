@@ -19,7 +19,7 @@ npm run build
 npm test
 ```
 
-`npm test` runs the files in `testing`. They load the real SDK and replace Desktop with a simulated one, [mock-host.ts](../testing/mock-host.ts). It holds made-up data in memory and connects to nothing.
+`npm test` runs every file in `testing` whose name ends in `.test.ts`, including files that you add. They load the real SDK and replace Desktop with a simulated one, [mock-host.ts](../testing/mock-host.ts). It holds made-up data in memory and connects to nothing.
 
 | Control | What it simulates |
 |---|---|
@@ -32,12 +32,63 @@ npm test
 | `host.confirm()` | The user confirms. Returns `created`, `updated`, `conflict` or `no-draft`. |
 | `host.cancel()` | The user cancels |
 | `host.publications` | Everything confirmed so far |
-| `host.command(id)` | The user clicks a command |
+| `host.command(id)` | The user clicks a command. As in Desktop, this first clears the allowed card and the draft. |
 | `host.stop()` | Desktop stops the panel |
 
 [author-support.test.ts](../testing/author-support.test.ts) shows how to connect it to the SDK. Use `window.extension` only in tests, as this file does. Plugin code must use `ctx`.
 
-The simulated Desktop does not cover Git history, which always gives `denied`. It also does not cover the sandbox, size and time limits, or layout.
+The simulated Desktop does not cover Git history, which always gives `denied`. It also does not cover the sandbox, size and time limits, or layout. Test a Git plugin as shown below.
+
+### Test your own code
+
+Put your logic in its own file in `src`, as a function that receives `ctx`. In the test, pass a made-up `ctx`. This also works for plugins that read Git.
+
+`src/authors.ts`:
+
+```ts
+import type { Context } from '@pawprint/plugin-sdk';
+
+export async function countAuthors(ctx: Context) {
+  const { git } = await ctx.workspace();
+  if (!git) return 0;
+  const page = await ctx.git.history(git.workspace);
+  return new Set(page.rows.map((row) => row.author)).size;
+}
+```
+
+`testing/authors.test.ts`:
+
+```js
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { countAuthors } from '../src/authors.ts';
+
+test('counts each author once', async () => {
+  const rows = [{ author: 'A' }, { author: 'B' }, { author: 'A' }];
+  const ctx = {
+    workspace: async () => ({ name: 'Demo', git: { workspace: 'w1', name: 'demo' } }),
+    git: { history: async () => ({ rows, next: null }) },
+  };
+  assert.equal(await countAuthors(ctx), 2);
+});
+```
+
+- Write the `.ts` ending when your own files import each other. Node.js cannot find them without it.
+- To test the whole panel, load the built `dist/main.js` with a made-up page. `testing/starter-panel.test.ts` in the [starter project](../starters/pawprint-team-starter-sdk-1.2.0.zip) is a complete example.
+
+### Differences in the starter and older projects
+
+The starter ZIP and projects that you created earlier contain older templates and test tools. Change these points yourself:
+
+- `npm test` runs only the files listed in `package.json`. A test that you add does not run, and the result still says that everything passed. Change `test` to this and keep the other fields:
+
+  ```json
+  { "scripts": { "test": "node --test \"testing/**/*.test.ts\"" } }
+  ```
+
+- An import path with `.ts` gives `TS5097`. In `tsconfig.json`, add `"allowImportingTsExtensions": true` to `compilerOptions`.
+- `src/main.tsx` from the DOM template does not catch errors from `ctx.workspace()`. If the user granted `workspace.active`, one timeout stops the panel. Wrap the call in `try`/`catch` as in the [guide](guides.en.md#work-with-an-optional-permission).
+- The simulated Desktop keeps the allowed card after a command. The real Desktop does not. Do not use it as proof that a command can read a card or propose a draft.
 
 ## Get access to Desktop
 
@@ -61,10 +112,17 @@ Every line should end in `OK`. On Windows, run `Get-FileHash -Algorithm SHA256 <
 
 1. Increase `version` in `manifest.json`.
 2. Run `npm run build` and `npm test`.
-3. Send the `.paw` file, its SHA-256 checksum, and a short list of what you tested. Say what you did not test.
+3. Send the `.paw` file, its SHA-256 checksum, and a short list of what you tested. Say what you did not test. Compute the checksum with the command below. It is not the `digest` that the build prints. On Windows, run `Get-FileHash -Algorithm SHA256 my.hello.paw` in PowerShell.
+
+   ```sh
+   shasum -a 256 my.hello.paw
+   ```
+
 4. If you also send the source, include `package-lock.json` and the SDK `.tgz` file.
 
 There is no plugin store and no automatic update. The receiver installs each version by hand and approves it again.
+
+To update, the receiver replaces the old file with the new one, in the same folder and with the same name, and installs it again. Desktop treats a file at another path as another source and refuses it with `Invalid source mismatch`. In that case, remove the old plugin first.
 
 ## Checks in Desktop
 
@@ -108,6 +166,6 @@ It compares the checksums, rebuilds both templates and both examples, creates tw
 
 ## What has been tested
 
-- Automatic: everything that `npm run verify` covers, plus the starter project on Windows.
+- Automatic: everything that `npm run verify` covers, plus the starter project and a generated project on Windows.
 - By hand, in Desktop 0.3.0 on one Mac with Apple silicon: both example plugins and sharing between two made-up accounts.
 - Not yet: use on two real devices, sign-in to the production service, and the packages in Desktop 0.8.0-beta.2.

@@ -45,7 +45,7 @@ try {
 | `invalid_cursor` | 游標不存在、太舊，或搭配了不同的 `ref` 或 `limit` | 從第一頁重讀。 |
 | `unknown_ref` | 沒有這個分支或標籤 | 從 `HistoryPage.refs` 選名稱。 |
 | `unknown_commit` | 這個面板沒有載入過那筆提交 | 先載入包含它的歷史頁。 |
-| `too_large` | 達到下方的大小上限 | 指定一個分支，不要用 `null`，或把 `limit` 調小。 |
+| `too_large` | 通常是儲存庫的本機分支、遠端追蹤分支和標籤太多。每次讀取都會先列出全部，所以改 `ref` 或 `limit` 沒有用。少數情況是單一提交的訊息或檔案清單太大。 | 外掛無法繞過。請使用者減少本機的分支和標籤，或改選其他儲存庫。如果只有 `ctx.git.commit` 失敗，就略過那個提交的細節。 |
 | `unavailable` | 找不到 Git、執行超過 2.2 秒，或結果不如預期 | 提供重試。 |
 
 ### 立即丟出的錯誤
@@ -60,8 +60,8 @@ try {
 
 | 停止代碼 | 原因 |
 |---|---|
-| `activation_failed` | `activate` 失敗，或任何時候出現沒接住的錯誤、沒處理的拒絕 |
-| `startup_timeout` | `activate` 沒有在 5 秒內完成 |
+| `activation_failed` | `activate` 失敗，或呼叫 `definePlugin` 之後的任何時候出現沒接住的錯誤、沒處理的拒絕 |
+| `startup_timeout` | `activate` 沒有在 5 秒內完成，或程式在呼叫 `definePlugin` 之前就出錯 |
 | `unresponsive` | 程式卡住頁面約 4 秒，例如跑很長的迴圈 |
 | `crashed` | 頁面的處理程序結束，例如記憶體不足 |
 | `load_failed` | 頁面載入失敗 |

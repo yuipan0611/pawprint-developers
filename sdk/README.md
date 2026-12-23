@@ -20,4 +20,6 @@ npm ls @pawprint/plugin-sdk
 
 `types` 裡的檔案直接取自 SDK 壓縮檔，方便閱讀。程式請從上面兩個套件名稱匯入。
 
+壓縮檔裡的 README 比較舊，仍把 `onWorkspaceChanged` 寫成可以用的提示。沒有任何 Desktop 版本會送出這個事件。兩邊不同時，請以本儲存庫的文件為準。
+
 壓縮檔由 Node.js 24.18.0 和 npm 11.16.0 製作。可以用 [checksums.sha256](../checksums.sha256) [核對](../docs/testing.md#檢查下載的檔案)。

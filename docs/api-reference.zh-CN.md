@@ -90,6 +90,8 @@ onCommand(id: string, handler: Handler): Disposable;
 
 请在 `activate` 里注册。如果是命令打开了面板，命令会在 `activate` 完成后送达。
 
+按下命令时，团队白板已经断线，所以处理函数里的 `ctx.selection.read()` 一定得到 `failed`。请改用面板里的按钮。
+
 ```ts
 const hello = ctx.onCommand('hello', () => {
   status.textContent = 'Hello';
@@ -163,7 +165,7 @@ history(
 读取一页提交，新的在前，依拓扑顺序排列，也就是每个提交一定排在它的父提交之前。
 
 - `workspace`：[ctx.workspace](#ctxworkspace) 返回的 `git.workspace`，只在这个面板有效。
-- `ref`：`HistoryPage.refs` 里的完整名称，例如 `refs/heads/main`。默认 `null` 会合并所有本地分支、远程追踪分支、标签和 `HEAD`。
+- `ref`：`HistoryPage.refs` 里的完整名称，例如 `refs/heads/main`。`main` 这种短名称会得到 `invalid`。默认 `null` 会合并所有本地分支、远程追踪分支、标签和 `HEAD`。
 - `cursor`：上一页的 `next`。默认 `null` 从头开始。翻页时 `ref` 和 `limit` 要保持相同。
 - `limit`：1 到 50 个，默认 50。
 - **返回** [HistoryPage](#historypage)。
@@ -448,6 +450,7 @@ Desktop 用 `/usr/bin/git` 这个程序读历史。它离线工作，不会连�
 
 - 裸仓库、链接的工作树、浅克隆、部分克隆
 - `.git` 里有符号链接、Git 设置用了 `include` 或 `includeIf`，或向其他仓库借用对象
+- `.git` 里有 socket 文件，例如 Git 内置文件监视留下的 `fsmonitor--daemon.ipc`。请运行 `git config core.fsmonitor false` 和 `git fsmonitor--daemon stop`，再选一次文件夹。
 - `.git` 里的项目超过 250,000 个
 
 目前的 Desktop 源代码会拒绝部分克隆。Desktop 0.3.0 没有检查这一项。

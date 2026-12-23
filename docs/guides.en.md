@@ -10,6 +10,8 @@ Each guide solves one task. They assume that you have created a project with [th
 
 A command is a button in the plugin list. Clicking it opens your first panel and calls your handler.
 
+When the user clicks a command, Desktop first disconnects the team board. A command handler therefore cannot read a team card or propose a draft. Use a button inside your panel for that.
+
 1. Declare it in `manifest.json`, inside `contributes.commands`.
 
    ```json
@@ -109,7 +111,7 @@ Ask the user to click `選取 Git 資料夾` (Select Git folder) in Desktop and 
 
 The user allows one card from the team board. Your panel turns it into a draft. The user confirms the draft in Desktop. Read [how sharing works](concepts.en.md#team-card-flow) first.
 
-1. In `manifest.json`, set these fields. Remove `optionalPermissions`, and set `contributes.commands` to `[]` unless you handle a command.
+1. In `manifest.json`, set these fields. Remove `optionalPermissions`, and set `contributes.commands` to `[]` unless you handle a command. Start reading and proposing from a button inside your panel, not from a command. The team board is already disconnected when a command arrives.
 
    ```json
    {
@@ -199,7 +201,7 @@ npx --no-install pawplugin check demo.hello.paw
 > Loading the folder needs Pawprint Desktop. Checked against the Desktop source code, not run in the app for this edition.
 
 1. Run `npm run dev`. It rebuilds `dist` whenever a source file changes. It does not check types, open a window, or create a `.paw` file. Press Ctrl+C to stop it.
-2. In Desktop, click `外掛`, then `開發者模式` (Developer mode), and choose the folder that contains `manifest.json`.
+2. In the plugin list on the right side of Desktop, click `開發者模式` (Developer mode) and choose the folder that contains `manifest.json`. Click `外掛` (Plugins) only if you do not see the list.
 3. After each rebuild, click `重新載入` (Reload) and approve the new version. Desktop keeps using the old copy until you do.
 4. After you change `manifest.json`, restart `npm run dev` first.
 

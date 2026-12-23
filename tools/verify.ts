@@ -15,17 +15,34 @@ for (const file of files) {
 }
 console.log('SDK 與兩個安裝包的 SHA-256 符合紀錄。');
 
-type Run = (command: string, ...args: string[]) => Promise<void>;
+type Run = ((command: string, ...args: string[]) => Promise<void>) & {
+  /** Requires the command to fail and returns its output. */
+  fails: (command: string, ...args: string[]) => Promise<string>;
+};
 // Projects are independent, so a few run at once. Each log is printed in one piece.
 async function job(name: string, cwd: string, work: (run: Run) => Promise<void>) {
   let log = '';
-  const run: Run = (command, ...args) => new Promise((done, reject) => {
+  const start = (command: string, args: string[]) => new Promise<{ code: number | null; output: string }>((done, reject) => {
+    let output = '';
+    const add = (data: unknown) => { output += data; log += data; };
     log += `\n$ ${command} ${args.join(' ')}\n`;
     const child = spawn(command, args, { cwd, timeout: 180000 });
-    child.stdout.on('data', (data) => { log += data; });
-    child.stderr.on('data', (data) => { log += data; });
+    child.stdout.on('data', add);
+    child.stderr.on('data', add);
     child.on('error', reject);
-    child.on('close', (code) => code === 0 ? done() : reject(Error(`${name}: ${command} ${args.join(' ')} (${code})`)));
+    child.on('close', (code) => done({ code, output }));
+  });
+  const run: Run = Object.assign(async (command: string, ...args: string[]) => {
+    const { code } = await start(command, args);
+    if (code !== 0) throw Error(`${name}: ${command} ${args.join(' ')} (${code})`);
+  }, {
+    fails: async (command: string, ...args: string[]) => {
+      const { code, output } = await start(command, args);
+      // null means a timeout or a signal, which is not the failure we ask for.
+      if (!code) throw Error(`${name}: ${command} ${args.join(' ')} 應該失敗，實際為 ${code}`);
+      log += '\n（符合預期：上一個指令必須失敗）\n';
+      return output;
+    },
   });
   try {
     await work(run);
@@ -73,6 +90,13 @@ async function generate(kind: string) {
     await run('npm', ...install);
     await run('npm', 'run', 'build');
     await run('npm', 'test');
+    // A test file added by the author must run: with a failing one, npm test has to fail.
+    const added = join(cwd, 'testing/added');
+    mkdirSync(added);
+    writeFileSync(join(added, 'probe.test.ts'), "import { test } from 'node:test';\ntest('probe that must fail', () => { throw Error('probe ran'); });\n");
+    const output = await run.fails('npm', 'test');
+    assert.match(output, /probe ran/, 'npm test 失敗，但不是因為新增的測試檔');
+    rmSync(added, { recursive: true });
     if (kind === 'dom') {
       const file = join(cwd, 'manifest.json');
       const manifest = JSON.parse(readFileSync(file, 'utf8'));

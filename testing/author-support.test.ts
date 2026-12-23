@@ -64,6 +64,10 @@ test('actual SDK on the synthetic bridge: selection, cancellation, conflict, ret
     await ctx.card.propose(card.ticket, { ...payload, lines: ['Review prototype'] });
     assert.equal(host.confirm(), 'updated');
     assert.equal(host.publications.length, 2);
+    host.allowNote('Build a prototype', 4);
+    await ctx.selection.read();
+    await host.command('any');
+    await assert.rejects(ctx.selection.read(), /failed/);
     await host.stop();
     assert.equal(host.status, 'stopped');
     await assert.rejects(ctx.selection.read(), /denied/);

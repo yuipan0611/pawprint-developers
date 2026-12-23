@@ -10,6 +10,8 @@
 
 コマンドはプラグイン一覧に並ぶボタンです。押すと最初のパネルが開き、処理関数が呼ばれます。
 
+コマンドを押すと、Desktop は先にチームボードとの接続を切ります。そのため、コマンドの処理関数ではチームのカードを読めず、下書きも出せません。どちらもパネル内のボタンで行ってください。
+
 1. `manifest.json` の `contributes.commands` で宣言します。
 
    ```json
@@ -109,7 +111,7 @@ await showWorkspace();
 
 ユーザーがチームボードのカードを一枚許可します。パネルがそれを下書きにし、ユーザーが Desktop で確定します。先に[共有の仕組み](concepts.ja.md#team-card-flow)を読んでください。
 
-1. `manifest.json` に次の項目を設定します。`optionalPermissions` は削除します。処理するコマンドがなければ、`contributes.commands` を `[]` にします。
+1. `manifest.json` に次の項目を設定します。`optionalPermissions` は削除します。処理するコマンドがなければ、`contributes.commands` を `[]` にします。カードの読み取りと下書きの提出は、コマンドではなくパネル内のボタンから始めます。コマンドが届いた時点で、チームボードとの接続はもう切れています。
 
    ```json
    {
@@ -199,7 +201,7 @@ npx --no-install pawplugin check demo.hello.paw
 > フォルダーの読み込みには Pawprint Desktop が必要です。Desktop のソースコードと照合しましたが、この版ではアプリで実際に操作していません。
 
 1. `npm run dev` を実行します。ソースファイルが変わるたびに `dist` を作り直します。型の検査、ウィンドウの表示、`.paw` の作成はしません。Ctrl+C で止めます。
-2. Desktop で `外掛`、`開發者模式`（開発者モード）の順に押し、`manifest.json` のあるフォルダーを選びます。
+2. Desktop の右側のプラグイン一覧で `開發者模式`（開発者モード）を押し、`manifest.json` のあるフォルダーを選びます。一覧が見えないときだけ `外掛`（プラグイン）を押します。
 3. ビルドのたびに `重新載入`（再読み込み）を押し、新しい版に同意します。それまで Desktop は古いコピーを使い続けます。
 4. `manifest.json` を変えたら、先に `npm run dev` を再起動します。
 

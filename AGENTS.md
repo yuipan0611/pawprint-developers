@@ -48,7 +48,7 @@ npm test
 | `manifest.json` | Yes. ID, version, commands, panels, permissions. [All fields](docs/manifest.en.md#fields) |
 | `src/main.tsx` | Yes. The build always starts here. |
 | `src/panel.html` | Yes. An HTML fragment with a `root` element and styles. No scripts. |
-| `testing/` | Add your own tests here. Keep `mock-host.ts` unchanged. |
+| `testing/` | Add your own tests here. `npm test` runs every file that ends in `.test.ts`. Keep `mock-host.ts` unchanged. The starter ZIP and older projects run only the files listed in `package.json`, so [change that first](docs/testing.en.md#differences-in-the-starter-and-older-projects). |
 | `tools/check-author.ts`, `*.tgz`, `package-lock.json` | No |
 | `dist/`, `*.paw` | No. They are build output. |
 
@@ -73,6 +73,8 @@ These are the ones most often broken. The full list is in [Errors and limits](do
 8. **Forgetting `hostApi`.** Git needs `^1.1.0` and cards need `^1.2.0`. See [permissions](docs/permissions.en.md#permission-list).
 9. **Adding `<script>`, a CDN link or a form submit.** The sandbox blocks them.
 10. **Running `npx pawplugin` without `--no-install`.** It could download an unrelated package.
+11. **Reading or proposing a card in a command handler.** Desktop disconnects the team board before it delivers a command, so `ctx.selection.read` always gives `failed`. Use a button inside the panel. The mock host in the starter ZIP does not simulate this, so a passing test there proves nothing.
+12. **Changing `ref` or `limit` after `too_large`.** The repository usually has too many branches and tags. Ask the user to remove some or to choose another repository.
 
 ## Before you say that you are done
 

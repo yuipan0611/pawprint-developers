@@ -20,4 +20,6 @@ You can then use `npx --no-install pawplugin`. If you start from nothing, use [t
 
 The files in `types` come straight from the SDK archive and are there to read. In your code, import from the two package names above.
 
+The README inside the archive is older and still describes `onWorkspaceChanged` as a working hint. No Desktop version sends that event. Where the two differ, follow the documentation in this repository.
+
 The archive was made with Node.js 24.18.0 and npm 11.16.0. You can [verify it](../docs/testing.en.md#check-downloaded-files) with [checksums.sha256](../checksums.sha256).

@@ -26,7 +26,8 @@ if (!pin.integrity.split(' ').includes(sum)) throw Error('SDK 摘要與鎖檔不
 
 meta.scripts.build = meta.scripts.build.replace(manifest.id + '.paw', id + '.paw');
 meta.scripts.check += ' && node tools/check-author.ts manifest.json';
-meta.scripts.test = 'node --test testing/author-support.test.ts';
+// Node expands the quoted pattern itself, so new test files run on every system and in every shell.
+meta.scripts.test = 'node --test "testing/**/*.test.ts"';
 manifest.id = meta.name = lock.name = lock.packages[''].name = id;
 meta.devDependencies[pkg] = lock.packages[''].devDependencies[pkg] = pin.resolved = 'file:' + archive;
 

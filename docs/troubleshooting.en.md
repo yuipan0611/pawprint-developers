@@ -22,14 +22,15 @@ Find what you see, then try the fix. Error codes from `ctx` calls have [their ow
 | `Unknown Pawprint capability` | A permission name is misspelled. See the [permission list](permissions.en.md#permission-list). |
 | `requires hostApi` | Raise `hostApi`. See [how to choose](permissions.en.md#choose-hostapi). |
 | `npm test` still sees old text | The test reads the built package. Run `npm run build` first. |
+| A test that you added does not run, or you see `TS5097` | The project comes from the starter ZIP or an older kit. See [what to change](testing.en.md#differences-in-the-starter-and-older-projects). |
 
 ## Install in Desktop
 
 | What you see | Cause and fix |
 |---|---|
 | The package is refused | The file was edited by hand, a required permission is unknown, or `hostApi` is too new for this Desktop. Run `pawplugin check` on the file. |
-| The plugin ID is already installed | One ID can have one source. Remove the installed plugin, then install again. |
-| No more plugins can be installed | Desktop holds 12 plugins. Remove one. |
+| `Invalid source mismatch`, or the plugin ID is already installed | One ID can have one source, and another file path counts as another source. Replace the original file with the new one and install it again, or remove the installed plugin first. |
+| `Invalid installation limit`, no more plugins can be installed | Desktop holds 12 plugins. Remove one. |
 | The plugin list is missing | Plugins are hidden while Desktop shows private notes, `私人筆記`. Switch to `白板` (Board). |
 | The plugin is turned off after a restart or a folder change | This is intended for plugins that read Git. Approve it again. |
 
@@ -41,7 +42,7 @@ Find what you see, then try the fix. Error codes from `ctx` calls have [their ow
 | `外掛已停止` with a code | See [panel stop codes](errors-and-limits.en.md#panel-stop-codes). |
 | The panel stops after a click | A handler threw an error. Put `try`/`catch` around every `await`. |
 | A command does nothing | The ID in `ctx.onCommand` differs from the manifest, or your handler is in a panel that is not the first. |
-| `fetch`, a remote image or a web font fails | The sandbox has no network. Bundle the file, or use a `data:` URL for images. |
+| `fetch`, a remote image or a web font fails | The sandbox has no network. Bundle images as `data:` URLs. Font files are always blocked, even as `data:`, so use system fonts. |
 | Saved settings are gone | There is no lasting storage. Design the plugin to start fresh. |
 | `alert` or a form does nothing | The sandbox blocks both. Show text in the panel and use `type="button"`. |
 | Changes do not appear | In developer mode, wait for the build, then click `重新載入` and approve. |
@@ -56,7 +57,7 @@ Find what you see, then try the fix. Error codes from `ctx` calls have [their ow
 | `no_workspace` | The user has not clicked `選取 Git 資料夾`. |
 | `not_git` | Choose the root folder. Shallow and partial clones, worktrees and submodule folders are not supported. Make a normal clone with `git clone`. |
 | `history_changed` again and again | Something keeps adding commits or fetching. Wait until it has finished. |
-| `too_large` | Read one branch and not all of them. |
+| `too_large` | The repository has more than 1,024 branches and tags, or the list is larger than 128 KiB. Reading one branch does not help. Remove local branches, remote-tracking branches and tags, or choose another repository. |
 
 ## Team cards
 

@@ -22,6 +22,6 @@ npm test
 
 ## 直接建置範本
 
-在這個資料夾執行 `npm ci --ignore-scripts`，再執行 `npm run build`，會得到 `demo.hello.paw`。範本從 `../../sdk` 讀取 SDK，所以要保留儲存庫的資料夾結構。
+在這個資料夾執行 `npm ci --ignore-scripts`，再執行 `npm run build`，會得到 `demo.hello.paw`。範本從 `../../sdk` 讀取 SDK，所以要保留儲存庫的資料夾結構。範本本身沒有測試。`npm test` 只能在建立工具做出的專案裡使用。
 
 接下來請看[操作指南](../../docs/guides.md)。

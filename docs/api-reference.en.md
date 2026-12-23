@@ -90,6 +90,8 @@ Runs a function when the user clicks a command.
 
 Register commands inside `activate`. A command that opens the panel is delivered after `activate` finishes.
 
+The team board is already disconnected when a command arrives, so `ctx.selection.read()` in a command handler always gives `failed`. Use a button inside the panel instead.
+
 ```ts
 const hello = ctx.onCommand('hello', () => {
   status.textContent = 'Hello';
@@ -163,7 +165,7 @@ history(
 Reads one page of commits, newest first in topological order. That means a commit always comes before its parents.
 
 - `workspace`: the value of `git.workspace` from [ctx.workspace](#ctxworkspace). It is valid for this panel only.
-- `ref`: a full name from `HistoryPage.refs`, such as `refs/heads/main`. The default `null` combines all local branches, remote-tracking branches, tags and `HEAD`.
+- `ref`: a full name from `HistoryPage.refs`, such as `refs/heads/main`. A short name such as `main` gives `invalid`. The default `null` combines all local branches, remote-tracking branches, tags and `HEAD`.
 - `cursor`: the value of `next` from the page before. The default `null` starts at the beginning. Keep `ref` and `limit` the same while you page.
 - `limit`: 1 to 50 commits. The default is 50.
 - **Returns** a [HistoryPage](#historypage).
@@ -448,6 +450,7 @@ The chosen folder must be the root of an ordinary, complete repository with a re
 
 - Bare repositories, linked worktrees, shallow clones and partial clones
 - Repositories with symbolic links inside `.git`, with `include` or `includeIf` in their Git config, or that borrow objects from another repository
+- Repositories with a socket file inside `.git`, such as `fsmonitor--daemon.ipc` from the file monitor built into Git. Run `git config core.fsmonitor false` and `git fsmonitor--daemon stop`, then choose the folder again.
 - Repositories with more than 250,000 entries inside `.git`
 
 Partial clones are rejected in current Desktop source code. Desktop 0.3.0 did not check for them.

@@ -10,6 +10,8 @@
 
 指令是外掛清單上的一顆按鈕。按下後會打開第一個面板，並呼叫你的處理函式。
 
+按下指令時，Desktop 會先中斷團隊白板的連線。所以指令的處理函式不能讀取團隊卡片，也不能提出草稿。這兩件事請用面板裡的按鈕。
+
 1. 在 `manifest.json` 的 `contributes.commands` 宣告。
 
    ```json
@@ -109,7 +111,7 @@ await showWorkspace();
 
 使用者從團隊白板允許一張卡，你的面板把它變成草稿，再由使用者在 Desktop 確認。請先讀[分享如何運作](concepts.md#team-card-flow)。
 
-1. 在 `manifest.json` 設定這些欄位。刪掉 `optionalPermissions`。沒有要處理指令的話，把 `contributes.commands` 設成 `[]`。
+1. 在 `manifest.json` 設定這些欄位。刪掉 `optionalPermissions`。沒有要處理指令的話，把 `contributes.commands` 設成 `[]`。讀卡和提出草稿要由面板裡的按鈕觸發，不能用指令，因為按下指令時團隊白板已經斷線。
 
    ```json
    {
@@ -199,7 +201,7 @@ npx --no-install pawplugin check demo.hello.paw
 > 載入資料夾需要 Pawprint Desktop。已對照 Desktop 原始碼，這一版文件沒有在程式裡實際操作。
 
 1. 執行 `npm run dev`。原始檔一有變動，它就重建 `dist`。它不檢查型別、不開視窗，也不產生 `.paw`。按 Ctrl+C 停止。
-2. 在 Desktop 按 `外掛`，再按 `開發者模式`，選擇含有 `manifest.json` 的資料夾。
+2. 在 Desktop 右側的外掛清單按 `開發者模式`，選擇含有 `manifest.json` 的資料夾。看不到清單時才按 `外掛`。
 3. 每次重建後按 `重新載入`，並同意新版本。在那之前 Desktop 會繼續用舊的那份。
 4. 改了 `manifest.json` 之後，要先重新啟動 `npm run dev`。
 

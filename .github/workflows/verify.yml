@@ -29,3 +29,32 @@ jobs:
         run: npm run check:docs
       - name: Rebuild everything, run the tests and check the documentation samples
         run: npm run verify
+
+  windows:
+    name: Generated project on Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Generate, build and test a project, then require an added failing test to fail
+        shell: pwsh
+        run: |
+          function Assert-Ok($step) { if ($LASTEXITCODE -ne 0) { throw "$step failed" } }
+          node "$env:GITHUB_WORKSPACE/tools/create.ts" dom my.hello; Assert-Ok 'create'
+          Set-Location my.hello
+          npm.cmd ci --ignore-scripts --no-audit --no-fund; Assert-Ok 'install'
+          npm.cmd run build; Assert-Ok 'build'
+          npm.cmd test; Assert-Ok 'test'
+          Set-Content testing/probe.test.ts "import { test } from 'node:test'; test('probe', () => { throw Error('probe ran'); });"
+          $output = npm.cmd test 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          $output
+          if ($code -eq 0) { throw 'npm test did not run the added test file' }
+          if ($output -notmatch 'probe ran') { throw 'npm test failed for another reason' }
+          exit 0

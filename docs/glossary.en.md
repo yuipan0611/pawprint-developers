@@ -42,32 +42,32 @@
 
 The Desktop interface is in Traditional Chinese. This documentation uses the exact labels.
 
-| Label | Meaning |
+| Label | Meaning and effect |
 |---|---|
-| `外掛` | Plugins |
-| `安裝套件` | Install package |
-| `開發者模式` | Developer mode |
-| `確認並啟用` | Confirm and enable |
+| `外掛` | Plugins. Opens or closes the plugin list on the right. It is open by default. |
+| `安裝套件` | Install package. Choose a `.paw` file. |
+| `開發者模式` | Developer mode. Choose a project folder. |
+| `確認並啟用` | Confirm and enable. Accepts the required permissions. |
 | `一併授予可用的選用權限` | Also grant the available optional permissions |
-| `取消` | Cancel |
-| `停用` | Disable |
-| `重新啟用` | Enable again |
-| `移除` | Remove |
-| `重新載入` | Reload |
-| `外掛清單` | Plugin list |
-| `關閉面板` | Close panel |
-| `最近請求` | Last request |
-| `外掛已停止` | Plugin stopped |
-| `選取 Git 資料夾` | Select Git folder |
-| `白板` | Board |
-| `私人筆記` | Private notes |
-| `開啟團隊白板` | Open team board |
-| `讀取團隊卡片` | Read team cards |
-| `允許讀取這張卡` | Allow reading this card |
-| `清除選取` | Clear selection |
-| `確認分享` | Confirm sharing |
-| `取消分享` | Cancel sharing |
-| `重試同一筆` | Retry the same one |
+| `取消` | Cancel. Nothing is installed or enabled. |
+| `停用` | Disable. Stops the plugin and withdraws its permissions. |
+| `重新啟用` | Enable again, after another check of the permissions |
+| `移除` | Remove the installed plugin |
+| `重新載入` | Reload. Switches to the rebuilt version. |
+| `外掛清單` | Plugin list. Shown only as the icon ‹. Hides the panel and returns to the list. |
+| `關閉面板` | Close panel. Shown only as the icon ×. Stops the panel. |
+| `最近請求` | Last request. Shows the last call and its result. |
+| `外掛已停止` | Plugin stopped, because of a problem |
+| `選取 Git 資料夾` | Select Git folder, the repository that plugins may read |
+| `白板` | Board. Shows the board and the plugins. |
+| `私人筆記` | Private notes. Shows the notes and hides the plugins. |
+| `開啟團隊白板` | Open team board. Opens the sign-in window. |
+| `讀取團隊卡片` | Read team cards. Lists the cards that can be read. |
+| `允許讀取這張卡` | Allow reading this card, and no other |
+| `清除選取` | Clear selection. Withdraws this approval. |
+| `確認分享` | Confirm sharing. Writes the draft to the team board. |
+| `取消分享` | Cancel sharing. Drops the draft. |
+| `重試同一筆` | Retry the same one, when the result is unknown |
 | `停止重試` | Stop retrying |
-| `中斷連線` | Disconnect |
+| `中斷連線` | Disconnect from the team board |
 | `撤回外掛卡片` | Withdraw plugin card, on the web board |

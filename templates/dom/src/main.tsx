@@ -7,8 +7,12 @@ definePlugin({
     root.style.cssText='padding:18px;color:#294c40;font:15px system-ui';
     title.textContent='Hello, Pawprint';
     root.append(title,status);
-    const update=async()=>{status.textContent=ctx.has('workspace.active')?
-      (await ctx.workspace()).name:'Panel ready';};
+    const update=async()=>{
+      if(!ctx.has('workspace.active')){status.textContent='Panel ready';return;}
+      // An unhandled rejection stops the panel, so a failed call only changes the text.
+      try{status.textContent=(await ctx.workspace()).name;}
+      catch{status.textContent='Workspace name is unavailable';}
+    };
     ctx.onWorkspaceChanged(update);
     ctx.onCommand('hello',()=>{status.textContent='Hello from a command';});
     await update();

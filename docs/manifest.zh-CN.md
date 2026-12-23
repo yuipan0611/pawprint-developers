@@ -112,7 +112,7 @@ SDK 内含 `pawplugin` 命令。在项目文件夹用 `npx --no-install pawplugi
 | `npm run check` | `tsc --noEmit` 和 [check-author.ts](../tools/check-author.ts)，后者检查权限的名称、版本和依赖关系 |
 | `npm run build` | `npm run check`，再运行 `pawplugin pack` 和 `pawplugin check` |
 | `npm run dev` | `pawplugin dev` |
-| `npm test` | `testing` 里的测试 |
+| `npm test` | `testing` 里所有文件名以 `.test.ts` 结尾的测试 |
 
 ## `.paw` 文件
 

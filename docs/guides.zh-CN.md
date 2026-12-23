@@ -10,6 +10,8 @@
 
 命令是插件列表上的一个按钮。按下后会打开第一个面板，并调用你的处理函数。
 
+按下命令时，Desktop 会先断开团队白板的连接。所以命令的处理函数不能读取团队卡片，也不能提出草稿。这两件事请用面板里的按钮。
+
 1. 在 `manifest.json` 的 `contributes.commands` 声明。
 
    ```json
@@ -109,7 +111,7 @@ await showWorkspace();
 
 用户从团队白板允许一张卡，你的面板把它变成草稿，再由用户在 Desktop 确认。请先读[分享如何运作](concepts.zh-CN.md#team-card-flow)。
 
-1. 在 `manifest.json` 设置这些字段。删掉 `optionalPermissions`。没有要处理命令的话，把 `contributes.commands` 设成 `[]`。
+1. 在 `manifest.json` 设置这些字段。删掉 `optionalPermissions`。没有要处理命令的话，把 `contributes.commands` 设成 `[]`。读卡和提出草稿要由面板里的按钮触发，不能用命令，因为按下命令时团队白板已经断线。
 
    ```json
    {
@@ -192,14 +194,14 @@ npx --no-install pawplugin check demo.hello.paw
 - 文件夹里已经有 `manifest.json`、`src` 或 `dist` 时，`pawplugin init` 会停止。这时请从[模板](../templates/dom/README.zh-CN.md)手动复制文件。
 - `pawplugin` 不检查类型。请复制 [tsconfig.json](../templates/dom/tsconfig.json)，再运行 `npx --no-install tsc --noEmit`。
 - `pawplugin` 不检查权限名称。请复制 [check-author.ts](../tools/check-author.ts)，再运行 `node check-author.ts manifest.json`。项目必须设置 `type=module`，上面的命令已经设好。
-- 请保留 `--no-install`。少了它，`npx` 可能下载到同名但无关的插件包。
+- 请保留 `--no-install`。少了它，`npx` 可能下载到同名但无关的 npm 包。
 
 ## 边改边看
 
 > 加载文件夹需要 Pawprint Desktop。已对照 Desktop 源代码，这一版文档没有在程序里实际操作。
 
 1. 运行 `npm run dev`。源文件一有变动，它就重建 `dist`。它不检查类型、不开窗口，也不生成 `.paw`。按 Ctrl+C 停止。
-2. 在 Desktop 按 `外掛`，再按 `開發者模式`，选择含有 `manifest.json` 的文件夹。
+2. 在 Desktop 右侧的插件列表按 `開發者模式`，选择含有 `manifest.json` 的文件夹。看不到列表时才按 `外掛`。
 3. 每次重建后按 `重新載入`，并同意新版本。在那之前 Desktop 会继续用旧的那份。
 4. 改了 `manifest.json` 之后，要先重新启动 `npm run dev`。
 

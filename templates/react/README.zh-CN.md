@@ -22,6 +22,6 @@ npm test
 
 ## 直接构建模板
 
-在这个文件夹执行 `npm ci --ignore-scripts`，再执行 `npm run build`，会得到 `demo.react.paw`。模板从 `../../sdk` 读取 SDK，所以要保留仓库的文件夹结构。
+在这个文件夹执行 `npm ci --ignore-scripts`，再执行 `npm run build`，会得到 `demo.react.paw`。模板从 `../../sdk` 读取 SDK，所以要保留仓库的文件夹结构。模板本身没有测试。`npm test` 只能在创建工具生成的项目里使用。
 
 接下来请看[操作指南](../../docs/guides.zh-CN.md)。

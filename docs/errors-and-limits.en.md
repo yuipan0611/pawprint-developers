@@ -45,7 +45,7 @@ Only `ctx.git` methods use these, in addition to the general codes.
 | `invalid_cursor` | The cursor is unknown, too old, or was used with a different `ref` or `limit` | Start from the first page. |
 | `unknown_ref` | That branch or tag does not exist | Choose a name from `HistoryPage.refs`. |
 | `unknown_commit` | This panel has not loaded that commit | Load the history page that contains it first. |
-| `too_large` | A size limit below was reached | Choose one branch instead of `null`, or use a smaller `limit`. |
+| `too_large` | Usually the repository has too many local branches, remote-tracking branches and tags. Every read lists all of them first, so another `ref` or `limit` does not help. In rare cases, the message or file list of one commit is too large. | The plugin cannot work around it. Ask the user to remove branches and tags from the local repository, or to choose another repository. If only `ctx.git.commit` fails, skip the details of that commit. |
 | `unavailable` | Git is missing, took more than 2.2 seconds, or returned something unexpected | Offer a retry. |
 
 ### Errors thrown at once
@@ -60,8 +60,8 @@ If a panel stops because of a problem, the plugin list shows `外掛已停止` (
 
 | Stop code | Cause |
 |---|---|
-| `activation_failed` | `activate` failed, or there was an uncaught error or unhandled rejection at any time |
-| `startup_timeout` | `activate` did not finish within 5 seconds |
+| `activation_failed` | `activate` failed, or there was an uncaught error or unhandled rejection at any time after the call to `definePlugin` |
+| `startup_timeout` | `activate` did not finish within 5 seconds, or the code failed before it called `definePlugin` |
 | `unresponsive` | The code blocked the page for about 4 seconds, for example with a long loop |
 | `crashed` | The page process ended, for example because it ran out of memory |
 | `load_failed` | The page could not be loaded |

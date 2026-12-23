@@ -112,7 +112,7 @@ On success, `check` prints the plugin ID and its digest. On failure, a command p
 | `npm run check` | `tsc --noEmit` and [check-author.ts](../tools/check-author.ts), which checks permission names, versions and dependencies |
 | `npm run build` | `npm run check`, then `pawplugin pack` and `pawplugin check` |
 | `npm run dev` | `pawplugin dev` |
-| `npm test` | The tests in `testing` |
+| `npm test` | Every test in `testing` whose file name ends in `.test.ts` |
 
 ## The `.paw` file
 

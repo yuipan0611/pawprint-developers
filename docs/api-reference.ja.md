@@ -90,6 +90,8 @@ onCommand(id: string, handler: Handler): Disposable;
 
 `activate` の中で登録してください。コマンドでパネルが開いた場合、コマンドは `activate` が終わった後に届きます。
 
+コマンドが届いた時点でチームボードとの接続は切れているため、処理関数の中の `ctx.selection.read()` は必ず `failed` になります。代わりにパネル内のボタンを使ってください。
+
 ```ts
 const hello = ctx.onCommand('hello', () => {
   status.textContent = 'Hello';
@@ -163,7 +165,7 @@ history(
 コミットを一ページ読みます。新しいものが先で、トポロジカル順に並びます。つまり、コミットは必ず自分の親より前に来ます。
 
 - `workspace`：[ctx.workspace](#ctxworkspace) が返す `git.workspace`。このパネルだけで有効です。
-- `ref`：`HistoryPage.refs` にある完全な名前。例：`refs/heads/main`。既定の `null` は、すべてのローカルブランチ、リモート追跡ブランチ、タグ、`HEAD` をまとめます。
+- `ref`：`HistoryPage.refs` にある完全な名前。例：`refs/heads/main`。`main` のような短い名前は `invalid` になります。既定の `null` は、すべてのローカルブランチ、リモート追跡ブランチ、タグ、`HEAD` をまとめます。
 - `cursor`：前のページの `next`。既定の `null` は最初から読みます。続きを読むときは `ref` と `limit` を同じにします。
 - `limit`：1 から 50 件。既定は 50 です。
 - **戻り値**：[HistoryPage](#historypage)。
@@ -448,6 +450,7 @@ Desktop は `/usr/bin/git` にある Git で履歴を読みます。オフライ
 
 - ベアリポジトリ、リンクされたワークツリー、浅いクローン、部分クローン
 - `.git` の中にシンボリックリンクがある、Git の設定で `include` や `includeIf` を使っている、または他のリポジトリからオブジェクトを借りている
+- `.git` の中にソケットファイルがある。例：Git 内蔵のファイル監視が作る `fsmonitor--daemon.ipc`。`git config core.fsmonitor false` と `git fsmonitor--daemon stop` を実行し、フォルダーを選び直します
 - `.git` の中の項目が 250,000 個を超える
 
 今の Desktop のソースコードは部分クローンを拒否します。Desktop 0.3.0 は検査していませんでした。

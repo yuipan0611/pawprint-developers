@@ -19,7 +19,7 @@ npm run build
 npm test
 ```
 
-`npm test` は `testing` のファイルを実行します。本物の SDK を読み込み、Desktop の代わりに模擬 Desktop の [mock-host.ts](../testing/mock-host.ts) を使います。架空のデータをメモリに置くだけで、どこにも接続しません。
+`npm test` は、`testing` にある名前が `.test.ts` で終わるファイルをすべて実行します。追加したファイルも自動で実行されます。本物の SDK を読み込み、Desktop の代わりに模擬 Desktop の [mock-host.ts](../testing/mock-host.ts) を使います。架空のデータをメモリに置くだけで、どこにも接続しません。
 
 | 操作 | 模擬する内容 |
 |---|---|
@@ -32,12 +32,63 @@ npm test
 | `host.confirm()` | ユーザーが確定する。`created`、`updated`、`conflict`、`no-draft` のどれかを返します。 |
 | `host.cancel()` | ユーザーが取り消す |
 | `host.publications` | これまでに確定したすべて |
-| `host.command(id)` | ユーザーがコマンドを押す |
+| `host.command(id)` | ユーザーがコマンドを押す。Desktop と同じく、先に許可済みのカードと下書きが消える。 |
 | `host.stop()` | Desktop がパネルを止める |
 
 SDK とのつなぎ方は [author-support.test.ts](../testing/author-support.test.ts) にあります。`window.extension` を使えるのは、このファイルのようなテストだけです。プラグインのコードでは `ctx` を使ってください。
 
-模擬 Desktop は Git の履歴に対応せず、呼び出しは必ず `denied` になります。サンドボックス、大きさと時間の上限、レイアウトも対象外です。
+模擬 Desktop は Git の履歴に対応せず、呼び出しは必ず `denied` になります。サンドボックス、大きさと時間の上限、レイアウトも対象外です。Git を読むプラグインは次の方法でテストします。
+
+### 自分のコードをテストする
+
+ロジックを `src` の別ファイルに分け、`ctx` を受け取る関数にします。テストでは架空の `ctx` を渡します。Git を読むプラグインにも使えます。
+
+`src/authors.ts`：
+
+```ts
+import type { Context } from '@pawprint/plugin-sdk';
+
+export async function countAuthors(ctx: Context) {
+  const { git } = await ctx.workspace();
+  if (!git) return 0;
+  const page = await ctx.git.history(git.workspace);
+  return new Set(page.rows.map((row) => row.author)).size;
+}
+```
+
+`testing/authors.test.ts`：
+
+```js
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { countAuthors } from '../src/authors.ts';
+
+test('counts each author once', async () => {
+  const rows = [{ author: 'A' }, { author: 'B' }, { author: 'A' }];
+  const ctx = {
+    workspace: async () => ({ name: 'Demo', git: { workspace: 'w1', name: 'demo' } }),
+    git: { history: async () => ({ rows, next: null }) },
+  };
+  assert.equal(await countAuthors(ctx), 2);
+});
+```
+
+- 自分のファイルどうしのインポートでは `.ts` まで書きます。書かないと Node.js がファイルを見つけられません。
+- パネル全体をテストするには、架空のページでビルド済みの `dist/main.js` を読み込みます。[スタータープロジェクト](../starters/pawprint-team-starter-sdk-1.2.0.zip)の `testing/starter-panel.test.ts` が完全な例です。
+
+### スターターと以前のプロジェクトとの違い
+
+スターターの ZIP と以前に作ったプロジェクトには、古いテンプレートとテストツールが入っています。次の点は自分で直してください。
+
+- `npm test` は `package.json` に書かれたファイルしか実行しません。追加したテストは実行されず、結果は合格のままです。`test` を次のように変え、ほかの項目は残します。
+
+  ```json
+  { "scripts": { "test": "node --test \"testing/**/*.test.ts\"" } }
+  ```
+
+- インポートのパスに `.ts` を書くと `TS5097` が出ます。`tsconfig.json` の `compilerOptions` に `"allowImportingTsExtensions": true` を加えます。
+- DOM テンプレートの `src/main.tsx` は `ctx.workspace()` のエラーを捕捉しません。ユーザーが `workspace.active` を許可していると、一度のタイムアウトでパネルが止まります。[操作ガイド](guides.ja.md#任意の権限を使う)のように `try`/`catch` で囲んでください。
+- 模擬 Desktop は、コマンドの後も許可済みのカードを残します。本物の Desktop では残りません。コマンドでカードを読めることや下書きを出せることの証明には使わないでください。
 
 ## Desktop を入手する
 
@@ -61,10 +112,17 @@ shasum -a 256 -c checksums.sha256
 
 1. `manifest.json` の `version` を上げます。
 2. `npm run build` と `npm test` を実行します。
-3. `.paw` ファイル、その SHA-256 チェックサム、テストした内容の短い一覧を渡します。テストしていないことも書いてください。
+3. `.paw` ファイル、その SHA-256 チェックサム、テストした内容の短い一覧を渡します。テストしていないことも書いてください。チェックサムは次のコマンドで計算します。ビルド時に表示される `digest` とは別の値です。Windows では PowerShell で `Get-FileHash -Algorithm SHA256 my.hello.paw` を実行します。
+
+   ```sh
+   shasum -a 256 my.hello.paw
+   ```
+
 4. ソースも渡す場合は、`package-lock.json` と SDK の `.tgz` ファイルを含めます。
 
 プラグインストアも自動更新もありません。受け取る人は、版ごとに手でインストールし、もう一度同意します。
+
+更新するときは、受け取る人が古いファイルを新しいファイルで上書きし、もう一度インストールします。フォルダーと名前は変えません。別のパスにあるファイルは別の入手元とみなされ、Desktop は `Invalid source mismatch` で拒否します。その場合は、先に古いプラグインを削除します。
 
 ## Desktop での確認
 
@@ -108,6 +166,6 @@ npm run verify
 
 ## テスト済みの範囲
 
-- 自動：`npm run verify` が対象とするすべてと、Windows でのスタータープロジェクト。
+- 自動：`npm run verify` が対象とするすべてと、Windows でのスタータープロジェクトと、作成ツールで作ったプロジェクト。
 - 手作業、Apple シリコンの Mac 一台の Desktop 0.3.0：サンプルプラグイン二つと、架空のアカウント二つの間の共有。
 - 未実施：実際の端末二台での利用、本番サービスへのサインイン、Desktop 0.8.0-beta.2 でのパッケージの動作。

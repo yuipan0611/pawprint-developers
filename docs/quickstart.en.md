@@ -75,6 +75,8 @@ definePlugin({
 
 Always build before testing. That test reads the built package, not your source file.
 
+The starter has an older test setup. Before you add your own tests to it, see [what to change](testing.en.md#differences-in-the-starter-and-older-projects).
+
 ## 5. Create a plugin with your own ID
 
 The starter always uses the ID `team.hello`. For your own plugin, use the generator in the developer kit. Replace `my.hello` with your own `publisher.name`. For React, replace `dom` with `react`.
@@ -97,7 +99,7 @@ You get `my.hello.paw`, and the summary shows `pass 3`. The new folder contains 
 
 There is no public Desktop installer. See [how to get access](testing.en.md#get-access-to-desktop). The Desktop interface is in Traditional Chinese, so the labels below are shown as they appear on screen.
 
-1. Click `外掛` (Plugins), then `安裝套件` (Install package), and choose your `.paw` file.
+1. In the plugin list on the right, click `安裝套件` (Install package) and choose your `.paw` file. The list is open by default. Click `外掛` (Plugins) only if you do not see it.
 2. Check the ID, version and permissions, then click `確認並啟用` (Confirm and enable).
 3. Click `Hello 面板` to open the panel. It shows `Panel ready`.
 4. Return to the plugin list and click `打聲招呼` (Say hello). The panel shows the command text.

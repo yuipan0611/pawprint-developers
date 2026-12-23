@@ -17,7 +17,7 @@ This plugin turns one sticky note from the team board into a checklist and share
 
 > Needs Pawprint Desktop and a team. Last run by hand in Desktop 0.3.0. Not run in the app for this edition.
 
-1. Click `外掛` (Plugins), then `安裝套件` (Install package), and choose `studio.tasks.paw`. Check the permissions and click `確認並啟用` (Confirm and enable).
+1. In the plugin list on the right, click `安裝套件` (Install package) and choose `studio.tasks.paw`. Click `外掛` (Plugins) only if you do not see the list. Check the permissions and click `確認並啟用` (Confirm and enable).
 2. Click `開啟任務清單` (Open task list). Paste the address of your team board and click `開啟團隊白板` (Open team board). Sign in and keep the window open.
 3. Click `讀取團隊卡片` (Read team cards), choose a sticky note, and click `允許讀取這張卡` (Allow reading this card).
 4. In the panel, click `讀取已授權卡片` (Read authorized card). Edit the tasks, then click `送交主畫面預覽` (Send to the main window for preview).

@@ -18,7 +18,7 @@ This plugin draws the commit history of a local Git repository. Use it to learn 
 > Needs Pawprint Desktop. Last run by hand in Desktop 0.3.0. Not run in the app for this edition.
 
 1. Click `選取 Git 資料夾` (Select Git folder) and choose the root of a [supported repository](../../docs/api-reference.en.md#supported-repositories).
-2. Click `外掛` (Plugins), then `安裝套件` (Install package), and choose `pawprint.gitgraph.paw`. Check the folder and the permissions and click `確認並啟用` (Confirm and enable).
+2. In the plugin list on the right, click `安裝套件` (Install package) and choose `pawprint.gitgraph.paw`. Click `外掛` (Plugins) only if you do not see the list. Check the folder and the permissions and click `確認並啟用` (Confirm and enable).
 3. Click `開啟 GitGraph` (Open GitGraph). Choose a branch, click a paw to highlight its path, or click a row to see the details of a commit.
 4. After new commits, click `重新載入` (Reload) in the panel.
 

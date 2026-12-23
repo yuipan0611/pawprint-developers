@@ -90,6 +90,8 @@ onCommand(id: string, handler: Handler): Disposable;
 
 請在 `activate` 裡登記。如果是指令打開了面板，指令會在 `activate` 完成後送達。
 
+按下指令時，團隊白板已經斷線，所以處理函式裡的 `ctx.selection.read()` 一定得到 `failed`。請改用面板裡的按鈕。
+
 ```ts
 const hello = ctx.onCommand('hello', () => {
   status.textContent = 'Hello';
@@ -163,7 +165,7 @@ history(
 讀取一頁提交，新的在前，依拓撲順序排列，也就是每筆提交一定排在它的父提交之前。
 
 - `workspace`：[ctx.workspace](#ctxworkspace) 回傳的 `git.workspace`，只在這個面板有效。
-- `ref`：`HistoryPage.refs` 裡的完整名稱，例如 `refs/heads/main`。預設 `null` 會合併所有本機分支、遠端追蹤分支、標籤和 `HEAD`。
+- `ref`：`HistoryPage.refs` 裡的完整名稱，例如 `refs/heads/main`。`main` 這種短名稱會得到 `invalid`。預設 `null` 會合併所有本機分支、遠端追蹤分支、標籤和 `HEAD`。
 - `cursor`：上一頁的 `next`。預設 `null` 從頭開始。翻頁時 `ref` 和 `limit` 要保持相同。
 - `limit`：1 到 50 筆，預設 50。
 - **回傳** [HistoryPage](#historypage)。
@@ -448,6 +450,7 @@ Desktop 用 `/usr/bin/git` 這個程式讀歷史。它離線運作，不會連�
 
 - 裸儲存庫、連結的工作樹、淺層複製、部分複製
 - `.git` 裡有符號連結、Git 設定用了 `include` 或 `includeIf`，或向其他儲存庫借用物件
+- `.git` 裡有 socket 檔，例如 Git 內建檔案監看留下的 `fsmonitor--daemon.ipc`。請執行 `git config core.fsmonitor false` 和 `git fsmonitor--daemon stop`，再選一次資料夾。
 - `.git` 裡的項目超過 250,000 個
 
 目前的 Desktop 原始碼會拒絕部分複製。Desktop 0.3.0 沒有檢查這一項。

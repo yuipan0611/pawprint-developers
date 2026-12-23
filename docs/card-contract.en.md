@@ -68,7 +68,7 @@ Check text with `isCardPayload()` from [card-payload.ts](../testing/card-payload
 - The card appears as static text: the title, then each line. No plugin code runs there.
 - Every team member can read and move the card, with or without the plugin.
 - The content can be edited only in Desktop, through your plugin.
-- The person who shared a card can withdraw it with `撤回外掛卡片` (Withdraw plugin card), if the team service supports this. This cannot be undone. The original note stays.
+- The person who first created a card can withdraw it with `撤回外掛卡片` (Withdraw plugin card), if the team service supports this. A person who only updated it cannot. Lines connected to the card are removed too. This cannot be undone. The original note stays.
 
 ## Changing your format later
 

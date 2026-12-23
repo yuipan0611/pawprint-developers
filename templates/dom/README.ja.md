@@ -22,6 +22,6 @@ npm test
 
 ## テンプレート自体をビルドする
 
-このフォルダーで `npm ci --ignore-scripts`、続けて `npm run build` を実行すると `demo.hello.paw` ができます。テンプレートは `../../sdk` から SDK を読むため、リポジトリのフォルダー構成を保ってください。
+このフォルダーで `npm ci --ignore-scripts`、続けて `npm run build` を実行すると `demo.hello.paw` ができます。テンプレートは `../../sdk` から SDK を読むため、リポジトリのフォルダー構成を保ってください。テンプレート自体にテストはありません。`npm test` は、作成ツールで作ったプロジェクトでだけ使えます。
 
 続きは[操作ガイド](../../docs/guides.ja.md)をご覧ください。
