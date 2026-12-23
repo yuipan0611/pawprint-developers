@@ -63,6 +63,8 @@ definePlugin({
 
 ## 4. 改一个地方
 
+> 起始项目的 ZIP 较旧：你新增的测试不会运行，而且一次读取超时就可能停止面板。开始修改前，请先改[这几处](testing.zh-CN.md#起始项目和旧项目的差异)。
+
 1. 在 `src/main.tsx` 把 `Hello from a command` 改成 `Hello, team`。
 2. 重新构建并测试。
 
@@ -74,8 +76,6 @@ definePlugin({
 3. 会有一项测试失败，因为 `testing/starter-panel.test.ts` 还在等旧文字。把那里也改掉，再跑一次 `npm test`，就会全部通过。
 
 每次都要先构建再测试。那项测试读的是构建后的插件包，不是你的源代码。
-
-起始项目用的是较旧的测试设置。要加自己的测试，请先看[要改的地方](testing.zh-CN.md#起始项目和旧项目的差异)。
 
 ## 5. 用自己的 ID 创建插件
 

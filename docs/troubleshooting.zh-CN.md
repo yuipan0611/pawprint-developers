@@ -18,7 +18,7 @@
 | `Choose a new project folder.` | `pawplugin init` 需要没有 `manifest.json`、`src` 和 `dist` 的文件夹。 |
 | `ENOENT` 加上 `lstat 'dist'` | 还没构建。请运行 `npm run build`。 |
 | `ENOENT` 加上 `src/panel.html` | 清单文件的某个 `page` 在 `src` 里没有对应的文件。 |
-| `Invalid` 后面接字段名称 | 见[声明检查的错误消息](manifest.zh-CN.md#声明检查的错误消息)。 |
+| `Invalid` 后面接字段名称 | 见[清单文件检查的错误消息](manifest.zh-CN.md#清单文件检查的错误消息)。 |
 | `Unknown Pawprint capability` | 权限名称拼错。见[权限列表](permissions.zh-CN.md#权限列表)。 |
 | `requires hostApi` | 提高 `hostApi`。见[怎么选](permissions.zh-CN.md#选择-hostapi)。 |
 | `npm test` 还是看到旧文字 | 测试读的是构建后的插件包。请先运行 `npm run build`。 |

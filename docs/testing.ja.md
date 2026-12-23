@@ -66,7 +66,7 @@ import { countAuthors } from '../src/authors.ts';
 test('counts each author once', async () => {
   const rows = [{ author: 'A' }, { author: 'B' }, { author: 'A' }];
   const ctx = {
-    workspace: async () => ({ name: 'Demo', git: { workspace: 'w1', name: 'demo' } }),
+    workspace: async () => ({ name: 'Demo', git: { workspace: 'w1', label: 'demo' } }),
     git: { history: async () => ({ rows, next: null }) },
   };
   assert.equal(await countAuthors(ctx), 2);
@@ -166,6 +166,6 @@ npm run verify
 
 ## テスト済みの範囲
 
-- 自動：`npm run verify` が対象とするすべてと、Windows でのスタータープロジェクトと、作成ツールで作ったプロジェクト。
+- 自動：`npm run verify` の対象をすべてテストしています。Windows では、スタータープロジェクトと、作成ツールで作ったプロジェクトもテストしています。
 - 手作業、Apple シリコンの Mac 一台の Desktop 0.3.0：サンプルプラグイン二つと、架空のアカウント二つの間の共有。
 - 未実施：実際の端末二台での利用、本番サービスへのサインイン、Desktop 0.8.0-beta.2 でのパッケージの動作。

@@ -66,7 +66,7 @@ import { countAuthors } from '../src/authors.ts';
 test('counts each author once', async () => {
   const rows = [{ author: 'A' }, { author: 'B' }, { author: 'A' }];
   const ctx = {
-    workspace: async () => ({ name: 'Demo', git: { workspace: 'w1', name: 'demo' } }),
+    workspace: async () => ({ name: 'Demo', git: { workspace: 'w1', label: 'demo' } }),
     git: { history: async () => ({ rows, next: null }) },
   };
   assert.equal(await countAuthors(ctx), 2);

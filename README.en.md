@@ -37,6 +37,8 @@ npm test
 
 You get the plugin `team.hello.paw`, and 4 tests pass. The [quickstart](docs/quickstart.en.md) explains each step and shows how to create a plugin with your own ID.
 
+> The starter ZIP is older. Tests that you add to it do not run, and one read that times out can stop the panel. Before you start changing it, fix [these points](docs/testing.en.md#differences-in-the-starter-and-older-projects).
+
 ## Documentation
 
 | I want to | Page |

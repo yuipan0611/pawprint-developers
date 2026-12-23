@@ -63,6 +63,8 @@ definePlugin({
 
 ## 4. Make a change
 
+> The starter ZIP is older. Tests that you add to it do not run, and one read that times out can stop the panel. Before you start changing it, fix [these points](testing.en.md#differences-in-the-starter-and-older-projects).
+
 1. In `src/main.tsx`, change `Hello from a command` to `Hello, team`.
 2. Run the build and the tests again.
 
@@ -74,8 +76,6 @@ definePlugin({
 3. One test fails, because `testing/starter-panel.test.ts` still expects the old text. Change the text there too, then run `npm test` again. All tests pass.
 
 Always build before testing. That test reads the built package, not your source file.
-
-The starter has an older test setup. Before you add your own tests to it, see [what to change](testing.en.md#differences-in-the-starter-and-older-projects).
 
 ## 5. Create a plugin with your own ID
 
