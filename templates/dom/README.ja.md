@@ -2,11 +2,13 @@
 
 [繁體中文](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-[開発者ホーム](../../README.ja.md) · [エントリー](src/main.tsx) · [manifest](manifest.json)
+[開発者ホーム](../../README.ja.md) · [クイックスタート](../../docs/quickstart.ja.md) · [マニフェスト](manifest.json) · [コード](src/main.tsx)
 
-最小の依存関係でサイドバーを作成し、Hello（「打聲招呼」）コマンドを登録します。`@pawprint/plugin-sdk` を使用し、`workspace.active` を任意権限にしています。未承認では `Panel ready`、承認後はワークスペース名を表示します。
+フレームワークを使わないパネルです。`打聲招呼`（あいさつする）コマンドが一つ付いています。任意の権限 `workspace.active` を求め、許可されるとワークスペース名を、許可されないと `Panel ready` を表示します。
 
-キットのルートから移動可能な新プロジェクトを作成します。
+## 使い方
+
+このリポジトリのルートで作成ツールを実行し、自分用のコピーを作ります。
 
 ```sh
 node tools/create.ts dom my.hello
@@ -16,6 +18,10 @@ npm run build
 npm test
 ```
 
-元のテンプレートを直接テストするには `templates/dom` で `npm ci --ignore-scripts` と `npm run build` を実行します。出力は `demo.hello.paw` です。[main.tsx](src/main.tsx) でテキストと動作、[panel.html](src/panel.html) で HTML とスタイルを編集します。開発時は `npm run dev`、Desktop の開発者モードでプロジェクトディレクトリを選択します。
+新しいフォルダーは単独で動き、チェックツールとテストも含みます。
 
-生成プロジェクトには権限チェッカーと合成テストが同梱されます。直接テンプレートをビルドする場合はキットルートで `npm run verify` を実行できます。チームへの共有では[カード例](../../docs/sdk-guide.ja.md#チームテキストカード)と[開発者ツール、パネル制限](../../docs/author-tooling.ja.md)を参照してください。
+## テンプレート自体をビルドする
+
+このフォルダーで `npm ci --ignore-scripts`、続けて `npm run build` を実行すると `demo.hello.paw` ができます。テンプレートは `../../sdk` から SDK を読むため、リポジトリのフォルダー構成を保ってください。
+
+続きは[操作ガイド](../../docs/guides.ja.md)をご覧ください。

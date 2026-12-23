@@ -1,0 +1,45 @@
+# Pawprint plugin developer kit
+
+> Documentation, SDK, templates and tools for writing Pawprint Desktop plugins in TypeScript. A plugin is a sandboxed sidebar panel in a Mac app. It has no network, no lasting storage and no access to the web board. Current versions: SDK 1.2.0, Host API 1.2.0. Status: developer preview.
+
+Coding agents should read AGENTS.md first. It has the commands, hard limits, common mistakes and final checks.
+
+## Start here
+
+- [AGENTS.md](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/AGENTS.md): Instructions for coding agents
+- [README](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/README.en.md): What a plugin can and cannot do, status, repository map
+- [Quickstart](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/quickstart.en.md): Build, test and change a first plugin
+- [Concepts](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/concepts.en.md): Life of a panel, permissions, sandbox, sharing
+
+## Tasks
+
+- [Guides](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/guides.en.md): Commands, optional permissions, Git history, team cards, React, live reload
+- [Testing and delivery](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/testing.en.md): Simulated Desktop, access to Desktop, checks before delivery
+- [Troubleshooting](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/troubleshooting.en.md): Symptoms, causes and fixes
+
+## Reference
+
+- [API reference](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/api-reference.en.md): Every function and type with parameters, errors and examples
+- [Manifest, packages and command line](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/manifest.en.md): Manifest fields, error messages, pawplugin commands, .paw format
+- [Permissions and versions](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/permissions.en.md): All permissions, hostApi, compatibility table
+- [Card contract](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/card-contract.en.md): Tickets, drafts and text rules for team cards
+- [Errors and limits](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/errors-and-limits.en.md): All error codes, stop codes and numeric limits
+- [Glossary](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/docs/glossary.en.md): Terms and Desktop button labels
+- [Changelog](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/CHANGELOG.en.md): Changes to the kit
+
+## Source files
+
+- [SDK types: main entry](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/sdk/types/index.ts): Workspace, selection and card types
+- [SDK types: base entry](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/sdk/types/base.ts): Lifecycle, commands and events
+- [SDK types: Git](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/sdk/types/git.ts): Git history types and error codes
+- [Sample card panel](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/testing/team-card-panel.tsx): Reads one card and proposes a draft
+- [Card text checker](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/testing/card-payload.ts): isCardPayload and noteLines
+- [Simulated Desktop](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/testing/mock-host.ts): Used by the automatic tests
+- [Example: GitGraph](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/examples/gitgraph/src/main.tsx): Reads Git history
+- [Example: task list](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/examples/field-tasks/src/main.tsx): Shares a card
+
+## Optional
+
+- [繁體中文 README](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/README.md): Traditional Chinese, the default language
+- [简体中文 README](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/README.zh-CN.md): Simplified Chinese
+- [日本語 README](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/README.ja.md): Japanese

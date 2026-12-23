@@ -1,122 +1,79 @@
-# Pawprint プラグイン開発者ガイド
+# Pawprint プラグイン開発キット
 
 [繁體中文](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-**[チーム用スターター ZIP をダウンロード](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)**　·　[SHA-256](starters/pawprint-team-starter-sdk-1.2.0.zip.sha256)　·　[Windows テスト結果](https://github.com/yuipan0611/pawprint-developers/actions/workflows/team-starter.yml)
+Pawprint はチーム向けのホワイトボードです。メンバーがブラウザーで開く Web ボードと、個人の作業に使う Mac アプリ **Pawprint Desktop** の二つからなります。このキットを使うと、Pawprint Desktop のプラグインを TypeScript で書けます。プラグインは Desktop のサイドバーに独自のパネルを追加します。
 
-TypeScript で Pawprint Desktop のサイドバーパネルとコマンドを作成できます。チーム用スターターなら、手元の PC でビルドとモックテストを試せます。
+> **状態：開発者プレビュー。** SDK 1.2.0 は今すぐ使えますが、Pawprint Desktop は[まだ一般公開されていません](docs/testing.ja.md#desktop-を入手する)。Desktop がなくても、プラグインの作成、ビルド、テストはできます。API は今後変わる可能性があります。
 
-## Windows でプラグインをビルドする
+## プラグインにできること
 
-[Node.js 24](https://nodejs.org/en/download) をインストールして ZIP を展開し、`team.hello` フォルダーでコマンドプロンプトを開きます。初回は npm への接続が必要です。
-
-```bat
-npm.cmd ci --ignore-scripts
-npm.cmd run build
-npm.cmd test
-```
-
-**成功の目安**　`team.hello.paw` が生成され、4 件のテストが通ります。`src/main.tsx` の編集後は最後の 2 行を再実行します。macOS では `npm.cmd` を `npm` に置き換えてください。
-
-## プラグインとボードのつながり
-
-```mermaid
-flowchart LR
-    P["プラグインパネル"] --> S["Plugin SDK"]
-    S -.->|ローカルテスト| M["モック環境"]
-    S -->|.paw を導入| D["Pawprint Desktop"]
-    D -->|本人が共有を承認| B["チームボード"]
-    classDef local fill:#e6f4ef,stroke:#35846c,color:#113e32
-    classDef live fill:#e8f0fc,stroke:#4675ab,color:#163557
-    classDef stub fill:#fff2d9,stroke:#b77916,color:#613d0c
-    class P,S local
-    class D,B live
-    class M stub
-```
-
-スターターは挨拶を表示します。カードを共有するプラグインは、まず下書きを提案します。Desktop で本人が承認するとボードに送られます。 [共有の流れを見る](docs/author-tooling.ja.md#team-card-flow)
-
-**動作確認の依頼**　互換性のある Desktop を使えるメンバーに `.paw` とテスト結果を渡し、インストール、権限、共有を実際のアプリで確認します。
-
-## 開発キットと参考資料
-
-スターターには SDK、DOM テンプレート、テストが含まれています。React を使う場合や新規プロジェクトの作成には下記の開発キットをお使いください。
-
-| 目的 | 入口 |
+| できること | できないこと |
 |---|---|
-| 既存プラグインをインストール | [GitGraph](examples/gitgraph/README.ja.md) · [タスクリスト](examples/field-tasks/README.ja.md) · [パッケージ](packages/) |
-| 最初のプラグインを作成 | [DOM テンプレート](templates/dom/README.ja.md) · [React テンプレート](templates/react/README.ja.md) |
-| 既存プロジェクトで SDK を使う | [SDK アーカイブ](sdk/pawprint-plugin-sdk-1.2.0.tgz) · [導入と型](sdk/README.ja.md) |
-| API と権限を調べる | [ライフサイクルと API](docs/sdk-guide.ja.md#api) · [Git の読み取り専用機能](docs/sdk-guide.ja.md#ローカル-git-の読み取り専用機能) · [チームテキストカード](docs/sdk-guide.ja.md#チームテキストカード) |
-| チームカードの詳細な契約 | [API・ticket・エラー・形式](docs/card-contract.ja.md) |
-| 開発者ツールと実ホストの受入 | [固定版入手・パネル環境・権限チェッカー・モック・Desktop 申請](docs/author-tooling.ja.md) |
-| テストと配布 | [版と権限](docs/permissions.ja.md) · [インストール・検証・トラブル対処](docs/testing.ja.md) · [SHA-256](checksums.sha256) |
+| 素の DOM または React で作った独自のパネルを表示する | Web ボードやスマートフォンで動く |
+| プラグイン一覧にボタンを追加する | ネットワークを使う、AI サービスを呼び出す |
+| ユーザーが選んだローカルの Git フォルダー一つのコミットを読む | ファイルを読む、Git リポジトリを変更する |
+| ユーザーが許可したチームカードを一枚読む | ボード全体、他のカード、オンラインの人を知る |
+| テキストカードを提案する。確定はユーザーが行う | 自分でボードに書き込む、カードに画像やボタンを入れる |
+| パネルの動作中、データをメモリに置く | データを保存する、バックグラウンドで動く、通知を送る |
+| | カメラやマイクを使う |
 
-<details>
-<summary>開発キットの導入、プロジェクト作成、配布手順を表示</summary>
+右の列にあるものが必要なら、この SDK では実現できません。理由と詳細は[基本概念](docs/concepts.ja.md)をご覧ください。
 
-**開発キット 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · 2026-12-19 開発キットプレビュー
+## 対象となる人
 
-## 開発キットを入手する
+- **開発者**：TypeScript とコマンドラインの基本がわかれば十分です。Pawprint の知識は要りません。
+- **AI コーディングエージェント**：[AGENTS.md](AGENTS.md) から始めてください。全ページの索引は [llms.txt](llms.txt) です。
 
-[1.2.1 開発キットと SHA-256](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.1) をダウンロードするか、固定 Git タグを clone します。[整合性チェック](docs/author-tooling.ja.md) を行ってください。キットだけでビルドと合成テストを実行できます。
+## はじめる
+
+[Node.js](https://nodejs.org/en/download) 22.18 以降が必要です。[スタータープロジェクトをダウンロード](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)して展開し、`team.hello` フォルダーで実行します。Windows では `npm` の代わりに `npm.cmd` と入力してください。
 
 ```sh
-git clone --branch v1.2.1 https://github.com/yuipan0611/pawprint-developers.git
-cd pawprint-developers
+npm ci --ignore-scripts
+npm run build
+npm test
 ```
 
-- **ビルドと検証**には Node.js 22.18 以降と npm が必要です。キットは Node.js 24.18.0、npm 11.16.0 を使って用意され、初回の依存インストールには npm へのアクセスが必要です。
-- **Desktop で実行**するには互換版が必要です。本ガイドは 0.3.0 プレビューを基準とします。現在公開インストーラーとセルフサービスのテストチームはありません。[プレビュー申請](docs/author-tooling.ja.md) を参照してください。Desktop のプレビュー UI は繁体字中国語のため、本ガイドは実際のラベルも記載しています。
-- **GitGraph の試用**にはコミットが一件以上あるローカル Git リポジトリが必要です。[Git ディレクトリの条件](examples/gitgraph/README.ja.md#インストールと使用)を確認してください。**タスクリストの共有**にはテキストカード対応チームサービス、ログイン可能なアカウント、チームメインボードが必要です。
+プラグイン `team.hello.paw` ができ、4 件のテストが通ります。各手順の説明と、自分の ID でプラグインを作る方法は[クイックスタート](docs/quickstart.ja.md)にあります。
 
-## 最初のプラグインを作成する
+## ドキュメント
 
-1. キットルートで新規プロジェクトを作ります。`my.hello` は自分の `publisher.name` に変更できます。React を使う場合は `dom` を `react` に置き換えます。
-
-   ```sh
-   node tools/create.ts dom my.hello
-   cd my.hello
-   npm ci --ignore-scripts
-   npm run build
-   npm test
-   ```
-
-2. `my.hello.paw` が生成されます。`npm run build` は型チェックと権限チェック、パッケージ化、検証を実行します。
-3. Desktop の「外掛 → 安裝套件」（プラグイン → パッケージをインストール）で選択します。ID、取得元、版、権限を確認し「確認並啟用」を押します。
-4. パネルを開きます。DOM テンプレートで任意権限がないと `Panel ready` と表示されます。プラグイン一覧に戻り「打聲招呼」（Hello）を押すと `Hello from a command` と表示されます。
-
-新規プロジェクトには SDK `.tgz`、ロックファイル、テンプレート、テストツールが同梱されます。プロジェクト全体を移動して独立ビルドできます。`.tgz` と `package-lock.json` を一緒に保持してください。別の場所で直接生成するには親ディレクトリに移動し、完全なパスで `tools/create.ts` を実行します。既存の同名ディレクトリがあると終了します。
-
-### パネル編集と Desktop での試行
-
-| ファイル | 役割 |
+| 目的 | ページ |
 |---|---|
-| `manifest.json` | ID、版、Host API 互換範囲、サイドバー、コマンド、権限 |
-| `src/main.tsx` | パネル起動、描画、コマンド処理、終了時の掃除 |
-| `src/panel.html` | HTML 片とコンテナー。テンプレートは `#root` にマウントします。 |
-| `package.json` | ビルド、検証、監視コマンド、依存関係の版 |
+| 最初のプラグインを作る | [クイックスタート](docs/quickstart.ja.md) |
+| 何がどこで動き、誰が何を許可するかを知る | [基本概念](docs/concepts.ja.md) |
+| コマンドの追加、Git の読み取り、カードの共有、React の利用 | [操作ガイド](docs/guides.ja.md) |
+| メソッドや型を調べる | [API リファレンス](docs/api-reference.ja.md) |
+| マニフェストの項目や `pawplugin` コマンドを調べる | [マニフェスト、パッケージ、コマンドライン](docs/manifest.ja.md) |
+| 権限を選び、バージョンを確かめる | [権限とバージョン](docs/permissions.ja.md) |
+| チームカードの正確な規則を知る | [カードの仕様](docs/card-contract.ja.md) |
+| エラーコードや上限を調べる | [エラーと上限](docs/errors-and-limits.ja.md) |
+| テスト、Desktop の入手、プラグインの配布 | [テストと配布](docs/testing.ja.md) |
+| 問題を解決する | [トラブルシューティング](docs/troubleshooting.ja.md) |
+| 用語や Desktop のボタンを調べる | [用語集](docs/glossary.ja.md) |
+| 変更点を見る | [変更履歴](CHANGELOG.ja.md) |
 
-新規プロジェクトで `npm run dev` を実行し初回ビルドを待ちます。「外掛 → 開發者模式」で `manifest.json` を含むプロジェクトを選択します。変更後ビルドを待って「重新載入」を押し確認します。manifest 変更時は `npm run dev` を再起動後 Desktop で再ロードしてください。同じ ID の開発ディレクトリとインストール済みパッケージの取得元を切り替える前に旧項目を削除します。
+## リポジトリの内容
 
-## サンプルをインストールする
+| パス | 内容 |
+|---|---|
+| [starters](starters/pawprint-team-starter-sdk-1.2.0.zip) | すぐ使えるプロジェクトの ZIP ファイル |
+| [sdk](sdk/README.ja.md) | SDK の npm アーカイブと、読むための型定義 |
+| `templates` | [素の DOM](templates/dom/README.ja.md) と [React](templates/react/README.ja.md) のテンプレート |
+| `examples` | Git を読む [GitGraph](examples/gitgraph/README.ja.md) と、カードを共有する[タスクリスト](examples/field-tasks/README.ja.md) |
+| `packages` | 上の二つのサンプルの `.paw` ファイル |
+| `testing` | 模擬 Desktop、サンプルテスト、カード用のサンプルパネル |
+| `tools` | プロジェクト作成ツールとチェックツール |
 
-1. `.paw` を取得するか開発キットの `packages/` を利用します。いずれも未署名プレビュー版です。[SHA-256](checksums.sha256) を照合できます。
-2. 利用手順に従い Desktop の「外掛 → 安裝套件」で取得元と権限を確認します。GitGraph は先にローカル Git ルートを選択してください。
+## バージョン
 
-| サンプル | 学べる内容 | ファイル |
-|---|---|---|
-| [GitGraph](examples/gitgraph/README.ja.md) | 承認済みリポジトリから読み取り専用履歴、ページング、ブランチ切替、コミット詳細 | [パッケージ](packages/pawprint.gitgraph.paw) · [入口](examples/gitgraph/src/main.tsx) · [manifest](examples/gitgraph/manifest.json) |
-| [タスクリスト](examples/field-tasks/README.ja.md) | 一枚の付箋を承認して読み取り、下書きを提案し、利用者が共有を確定、Web ボードで静的プレビュー | [パッケージ](packages/studio.tasks.paw) · [入口](examples/field-tasks/src/main.tsx) · [manifest](examples/field-tasks/manifest.json) |
+開発キット 1.2.1 · SDK 1.2.0 · Host API 1.2.0 · Desktop 0.3.0 でテスト済み。[互換性の表](docs/permissions.ja.md#互換性)をご覧ください。
 
-`templates/` と `examples/` を直接ビルドする場合はキットのディレクトリ構成を維持してください。これらは `../../sdk/` から SDK を読み込みます。
+[リリース 1.2.1](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.1) は固定されたコピーで、ドキュメントは古い版です。SDK は同じものです。
 
-## 検証と配布
+## サポートとライセンス
 
-キットルートで `npm run verify` を実行します。三つの SHA-256 を照合し、一時ディレクトリで二つのテンプレート、二つのサンプルを再ビルドし、同梱の二つのパッケージとバイト単位で比較します。さらに二つの生成プロジェクトをビルドして合成テストを実行し、最小カードパネルをビルドします。配布されたキットで比較してください。
+質問や不具合の報告は [issue](https://github.com/yuipan0611/pawprint-developers/issues) へお願いします。公開されるため、個人情報、キー、チームの URL は書かないでください。
 
-自作プラグインは `npm run build` と `npm test` を実行し、クリーンな Desktop 設定でインストールします。合成データで起動、任意権限拒否、無効化、再有効化、削除を確認します。検証済み `.paw` と SHA-256 を信頼できるテスターに渡せます。ソースを配布する場合はロックファイルと一致する SDK アーカイブを同梱してください。
-
-ビルドとモック検証の範囲、実 Desktop、チーム共有と受入手順は [インストールと検証](docs/testing.ja.md) に記載しています。
-
-</details>
+GitGraph のサンプルは [MIT ライセンス](examples/gitgraph/LICENSE)です。リポジトリの他の部分のライセンスはまだ決まっていません。再配布する前に issue でお尋ねください。

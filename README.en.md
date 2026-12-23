@@ -1,122 +1,79 @@
-# Pawprint Plugin Developer Guide
+# Pawprint plugin developer kit
 
 [繁體中文](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-**[Download the team starter ZIP](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)**　·　[SHA-256](starters/pawprint-team-starter-sdk-1.2.0.zip.sha256)　·　[Windows test runs](https://github.com/yuipan0611/pawprint-developers/actions/workflows/team-starter.yml)
+Pawprint is a whiteboard for teams. It has two parts: a web board that teammates open in a browser, and **Pawprint Desktop**, a Mac app for private work. This kit lets you write plugins for Pawprint Desktop in TypeScript. A plugin adds its own panel to the Desktop sidebar.
 
-Build sidebar panels and commands for Pawprint Desktop in TypeScript. The team starter runs locally with a mock host.
+> **Status: developer preview.** SDK 1.2.0 can be used today, but Pawprint Desktop has [no public download](docs/testing.en.md#get-access-to-desktop) yet. You can write, build and test a plugin without it. The API may still change.
 
-## Build a plugin on Windows
+## What a plugin can do
 
-Install [Node.js 24](https://nodejs.org/en/download), unzip the starter and open Command Prompt in `team.hello`. The first install needs access to npm.
-
-```bat
-npm.cmd ci --ignore-scripts
-npm.cmd run build
-npm.cmd test
-```
-
-**Expected result**　`team.hello.paw` and four passing tests. After editing `src/main.tsx`, rerun the last two commands. On macOS, use `npm` in place of `npm.cmd`.
-
-## How does the plugin reach the board?
-
-```mermaid
-flowchart LR
-    P["Plugin panel"] --> S["Plugin SDK"]
-    S -.->|Local tests| M["Mock host"]
-    S -->|Install .paw| D["Pawprint Desktop"]
-    D -->|User confirms| B["Team board"]
-    classDef local fill:#e6f4ef,stroke:#35846c,color:#113e32
-    classDef live fill:#e8f0fc,stroke:#4675ab,color:#163557
-    classDef stub fill:#fff2d9,stroke:#b77916,color:#613d0c
-    class P,S local
-    class D,B live
-    class M stub
-```
-
-The starter displays a greeting. A plugin that shares cards proposes a draft first. Desktop sends it to the board only after the user confirms. [See the sharing sequence](docs/author-tooling.en.md#team-card-flow)
-
-**Hand off for testing**　Send the `.paw` file and test results to a teammate with a compatible Desktop build. Verify installation, permissions and sharing in the app.
-
-## Full kit and reference
-
-The team starter includes the SDK, a DOM template and tests. Use the full kit below for React or to generate a new project.
-
-| What you want to do | Where to start |
+| A plugin can | A plugin cannot |
 |---|---|
-| Install a ready-made plugin | [GitGraph](examples/gitgraph/README.en.md) · [Task List](examples/field-tasks/README.en.md) · [Packages](packages/) |
-| Create your first plugin | [Plain DOM template](templates/dom/README.en.md) · [React template](templates/react/README.en.md) |
-| Use the SDK in an existing project | [SDK archive](sdk/pawprint-plugin-sdk-1.2.0.tgz) · [Installation and types](sdk/README.en.md) |
-| Look up the API and capabilities | [Lifecycle and API](docs/sdk-guide.en.md#api) · [Read-only Git](docs/sdk-guide.en.md#read-only-local-git) · [Team text cards](docs/sdk-guide.en.md#team-text-cards) |
-| Team card contract | [API, tickets, errors and text format](docs/card-contract.en.md) |
-| Author tools and real-host acceptance | [Versioned downloads, panel runtime, capability checker, mock host and Desktop access](docs/author-tooling.en.md) |
-| Test and deliver | [Versions and permissions](docs/permissions.en.md) · [Installation, testing, and troubleshooting](docs/testing.en.md) · [SHA-256 checksums](checksums.sha256) |
+| Show its own panel, built with plain DOM or React | Run on the web board or on a phone |
+| Add buttons to the plugin list | Use the network or call an AI service |
+| Read commits from one local Git folder that the user picks | Read files, or change a Git repository |
+| Read one team card that the user allows | Read the whole board, other cards, or who is online |
+| Propose a text card that the user must confirm | Write to a board by itself, or add images and buttons to a card |
+| Keep data in memory while its panel is active | Save data, run in the background, or send notifications |
+| | Use the camera or the microphone |
 
-<details>
-<summary>Show full kit setup, project creation and delivery steps</summary>
+If your idea needs something from the right column, this SDK cannot do it. See [Concepts](docs/concepts.en.md) for the reasons and details.
 
-**Developer kit 1.2.1** · SDK 1.2.0 · Host API 1.2.0 · Pawprint Desktop 0.3.0 · Developer kit preview, December 19, 2026
+## Who this is for
 
-## Get the kit
+- **Developers** who know basic TypeScript and the command line. You do not need to know Pawprint.
+- **AI coding agents.** Start with [AGENTS.md](AGENTS.md). The index of all pages is [llms.txt](llms.txt).
 
-Download the [1.2.1 kit and SHA-256](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.1) or clone the fixed Git tag. Follow the [integrity checks](docs/author-tooling.en.md) first. The kit alone supports builds and synthetic tests.
+## Start
+
+You need [Node.js](https://nodejs.org/en/download) 22.18 or newer. [Download the starter project](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip), extract it, and run this in the `team.hello` folder. On Windows, type `npm.cmd` for `npm`.
 
 ```sh
-git clone --branch v1.2.1 https://github.com/yuipan0611/pawprint-developers.git
-cd pawprint-developers
+npm ci --ignore-scripts
+npm run build
+npm test
 ```
 
-- **To build and verify plugins**, use Node.js 22.18 or later and npm. The kit was prepared with Node.js 24.18.0 and npm 11.16.0. The first dependency install needs access to npm.
-- **To run a plugin in Desktop**, obtain a compatible build of Pawprint Desktop separately. This guide uses preview version 0.3.0. There is currently no public installer or self-service test team. Follow the [preview access instructions](docs/author-tooling.en.md). Desktop preview controls appear in Traditional Chinese.
-- **To try GitGraph**, use a local Git repository with at least one commit and check the [repository requirements](examples/gitgraph/README.en.md#install-and-use). **To try Task List sharing**, you need a team service that supports text cards, an account, and access to the team's main board.
+You get the plugin `team.hello.paw`, and 4 tests pass. The [quickstart](docs/quickstart.en.md) explains each step and shows how to create a plugin with your own ID.
 
-## Build your first plugin
+## Documentation
 
-1. Run these commands from the kit root. Replace `my.hello` with your own `publisher.name` plugin ID. To use React, change `dom` to `react` in the first command.
-
-   ```sh
-   node tools/create.ts dom my.hello
-   cd my.hello
-   npm ci --ignore-scripts
-   npm run build
-   npm test
-   ```
-
-2. Look for `my.hello.paw` in the project folder. `npm run build` checks TypeScript and capabilities, packs the plugin and verifies the package. `npm test` runs the included synthetic tests.
-3. In Desktop, choose **Plugins (外掛) → Install Package (安裝套件)** and select the file. Review the ID, source, version, and permissions. Choose **Confirm and Enable (確認並啟用)**.
-4. Open the panel. With the optional permission declined, the plain DOM template first shows `Panel ready`. Return to the plugin list and choose **Say Hello (打聲招呼)**. The panel should show `Hello from a command`.
-
-The generated project includes its own SDK `.tgz`, lockfile, and template files. You can move the whole folder and build it on its own. Keep the `.tgz` and `package-lock.json` together. To generate the project elsewhere, go to the intended parent folder and run the kit's `tools/create.ts` using its full path. The tool exits if a folder with that ID already exists.
-
-### Edit and preview the panel in Desktop
-
-| File | What it controls |
+| I want to | Page |
 |---|---|
-| `manifest.json` | Plugin ID and version, Host API range, sidebar, commands, and permissions |
-| `src/main.tsx` | Panel startup, rendering, command handlers, and cleanup on close |
-| `src/panel.html` | The sidebar HTML and container. Templates mount the interface into `#root` |
-| `package.json` | Build, type-check and watch commands, plus dependency versions |
+| Build my first plugin | [Quickstart](docs/quickstart.en.md) |
+| Understand what runs where and who approves what | [Concepts](docs/concepts.en.md) |
+| Add a command, read Git, share a card, use React | [Guides](docs/guides.en.md) |
+| Look up a method or type | [API reference](docs/api-reference.en.md) |
+| Look up a manifest field or a `pawplugin` command | [Manifest, packages and command line](docs/manifest.en.md) |
+| Choose permissions and check versions | [Permissions and versions](docs/permissions.en.md) |
+| Know the exact rules for team cards | [Card contract](docs/card-contract.en.md) |
+| Look up an error code or a limit | [Errors and limits](docs/errors-and-limits.en.md) |
+| Test, get Desktop, deliver a plugin | [Testing and delivery](docs/testing.en.md) |
+| Fix a problem | [Troubleshooting](docs/troubleshooting.en.md) |
+| Look up a word or a Desktop button | [Glossary](docs/glossary.en.md) |
+| See what changed | [Changelog](CHANGELOG.en.md) |
 
-Run `npm run dev` in the new project and wait for the first build. In Desktop, choose **Plugins (外掛) → Developer Mode (開發者模式)** and select the folder containing `manifest.json`. After changing the code or HTML, wait for the build, select **Reload (重新載入)**, and confirm. If you edit the manifest, restart `npm run dev` before reloading in Desktop. If a development folder and package share an ID, remove the existing entry from the plugin list before switching sources.
+## What is in this repository
 
-## Install an example
+| Path | Content |
+|---|---|
+| [starters](starters/pawprint-team-starter-sdk-1.2.0.zip) | A ready-made project as a ZIP file |
+| [sdk](sdk/README.en.md) | The SDK as an npm archive, and its types to read |
+| `templates` | Templates for [plain DOM](templates/dom/README.en.md) and [React](templates/react/README.en.md) |
+| `examples` | [GitGraph](examples/gitgraph/README.en.md), which reads Git, and the [task list](examples/field-tasks/README.en.md), which shares cards |
+| `packages` | The two examples as `.paw` files |
+| `testing` | The simulated Desktop, sample tests and the sample card panel |
+| `tools` | The project generator and the checkers |
 
-1. Download the relevant `.paw` or use the copy in the kit's `packages/` directory. Both are unsigned local preview packages. Compare their hashes with the [SHA-256 checksums](checksums.sha256).
-2. Follow the example's instructions. Use **Plugins (外掛) → Install Package (安裝套件)** in Desktop to review the source and permissions. Select the local Git root in Desktop before installing GitGraph.
+## Versions
 
-| Example | What it demonstrates | Files |
-|---|---|---|
-| [GitGraph](examples/gitgraph/README.en.md) | Read authorized local Git history, load more results, switch branches, and display commit details | [Package](packages/pawprint.gitgraph.paw) · [Entry point](examples/gitgraph/src/main.tsx) · [Manifest](examples/gitgraph/manifest.json) |
-| [Task List](examples/field-tasks/README.en.md) | Read one authorized sticky note, propose a draft, let the user confirm sharing, and view a static preview on the web board | [Package](packages/studio.tasks.paw) · [Entry point](examples/field-tasks/src/main.tsx) · [Manifest](examples/field-tasks/manifest.json) |
+Kit 1.2.1 · SDK 1.2.0 · Host API 1.2.0 · tested in Desktop 0.3.0. See the [compatibility table](docs/permissions.en.md#compatibility).
 
-Keep the kit's directory structure when building a project directly under `templates/` or `examples/`. Those projects load the SDK through `../../sdk/`.
+The [release 1.2.1](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.1) is a fixed copy with older documentation. The SDK in it is the same.
 
-## Verify and deliver
+## Help and license
 
-Run `npm run verify` from the kit root. It checks three SHA-256 hashes, rebuilds two templates and two examples in a temporary directory, compares the two example outputs byte for byte with the supplied packages, builds two generated projects, runs synthetic tests, and builds the minimal card panel. Use the original kit for those comparisons.
+Questions and bug reports go to [issues](https://github.com/yuipan0611/pawprint-developers/issues). They are public, so leave out personal data, keys and team addresses.
 
-Before delivering your own plugin, run `npm run build` and `npm test` in its project and install the output in a clean Desktop profile. Use synthetic data to check opening, declining optional permissions, disabling, re-enabling, and removing the plugin. You can give trusted testers the verified `.paw` and its SHA-256 checksum. For source handoff, include the lockfile and matching SDK archive.
-
-The build check covers files and packaging. For Desktop operations, team sharing, and the scope of earlier validation, see [Installation, testing, and troubleshooting](docs/testing.en.md).
-
-</details>
+The GitGraph example has an [MIT license](examples/gitgraph/LICENSE). No license has been chosen for the rest of this repository yet. Ask in an issue before you redistribute it.

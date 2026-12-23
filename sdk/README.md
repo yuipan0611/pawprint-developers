@@ -2,23 +2,22 @@
 
 **繁體中文** · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[開發者首頁](../README.md) · [完整指南](../docs/sdk-guide.md) · [權限與版本](../docs/permissions.md)
+[開發者首頁](../README.md) · [API 參考](../docs/api-reference.md) · [指令列](../docs/manifest.md#指令列) · [權限與版本](../docs/permissions.md)
 
-將 [pawprint-plugin-sdk-1.2.0.tgz](pawprint-plugin-sdk-1.2.0.tgz) 複製到自己的 Node.js 專案根目錄，在 `package.json` 旁執行下列指令。使用本機壓縮檔安裝，無需取得 Pawprint 的私有原始碼。
+把 [pawprint-plugin-sdk-1.2.0.tgz](pawprint-plugin-sdk-1.2.0.tgz) 複製到 Node.js 專案，在 `package.json` 所在的資料夾執行。
 
 ```sh
 npm install --save-dev --ignore-scripts ./pawprint-plugin-sdk-1.2.0.tgz
 npm ls @pawprint/plugin-sdk
 ```
 
-安裝後可使用 `npx --no-install pawplugin`。空專案的完整初始化步驟見[原生 DOM](../docs/sdk-guide.md#原生-dom)或 [React](../docs/sdk-guide.md#react)。已經有 `src/` 或 `manifest.json` 的專案請參照範本手動整合。
+之後就能使用 `npx --no-install pawplugin`。從零開始時，建議改用[建立工具](../docs/quickstart.md#5-用自己的-id-建立外掛)，它會一起準備型別設定、檢查器和測試。
 
-| SDK 入口 | 用途 | 隨附原始型別 |
+| 匯入來源 | 內容 | 型別 |
 |---|---|---|
-| `@pawprint/plugin-sdk/base` | 通用生命週期、能力查詢、指令與事件 | [base.ts](types/base.ts) |
-| `@pawprint/plugin-sdk` | Pawprint 工作區、單卡授權、提出草稿與唯讀 Git | [index.ts](types/index.ts) · [git.ts](types/git.ts) |
+| `@pawprint/plugin-sdk` | 全部方法：工作區、Git、團隊卡片，加上下一列的內容 | [index.ts](types/index.ts) · [git.ts](types/git.ts) |
+| `@pawprint/plugin-sdk/base` | 只有面板的啟動與停止、`ctx.has`、指令和事件 | [base.ts](types/base.ts) |
 
-`types/` 內的檔案直接取自 SDK 壓縮檔，供離線查閱。程式請從上表套件入口匯入，讓打包工具使用相符的執行程式。`pawplugin` 已隨 SDK 提供。
+`types` 裡的檔案直接取自 SDK 壓縮檔，方便閱讀。程式請從上面兩個套件名稱匯入。
 
-這份壓縮檔使用 Node.js 24.18.0 與 npm 11.16.0 製作。[SHA-256 紀錄](../checksums.sha256)可用來核對本份壓縮檔。
-SDK CLI 的 pack／build 不執行 TypeScript 型別檢查，請先 `npx --no-install tsc --noEmit` 並使用[作者工具](../docs/author-tooling.md)檢查 Pawprint 權限與相容版本。完整卡片 API 見[團隊卡片契約](../docs/card-contract.md)。
+壓縮檔由 Node.js 24.18.0 和 npm 11.16.0 製作。可以用 [checksums.sha256](../checksums.sha256) [核對](../docs/testing.md#檢查下載的檔案)。

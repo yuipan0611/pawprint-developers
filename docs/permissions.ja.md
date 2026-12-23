@@ -1,49 +1,58 @@
-# 版と権限
+# 権限とバージョン
 
 [繁體中文](permissions.md) · [English](permissions.en.md) · [简体中文](permissions.zh-CN.md) · **日本語**
 
-[開発者ホーム](../README.ja.md) · [SDK ガイド](sdk-guide.ja.md) · [受入手順](testing.ja.md)
+[開発者ホーム](../README.ja.md) · [基本概念](concepts.ja.md#権限) · [マニフェスト](manifest.ja.md) · [API リファレンス](api-reference.ja.md)
 
-## 版の選択
+## 権限の一覧
 
-SDK はビルドツールで、Desktop はプラグインを実行するホストです。`manifest.json` の `hostApi` は必要なホスト API を指定します。キットは SDK 1.2.0、Desktop 0.3.0、Host API 1.2.0 を基準にしています。
+今ある権限はこれですべてです。
 
-| プロジェクト | Host API 宣言 | 必須権限 | 利用者の操作 |
+| 権限 | 最低 Host API | 他に必要な権限 | 使えるもの |
 |---|---|---|---|
-| [素の DOM](../templates/dom/manifest.json) | `^1.2.0` | なし | ワークスペース名共有は任意 |
-| [React](../templates/react/manifest.json) | `^1.2.0` | なし | パネル起動・コマンド |
-| [GitGraph](../examples/gitgraph/manifest.json) | `^1.1.0` | `workspace.active`、`git.history.read` | ローカル Git ルートを指定 |
-| [タスクリスト](../examples/field-tasks/manifest.json) | `^1.2.0` | `selection.read`、`card.propose` | 独立ウィンドウでログイン、単一カード承認、共有確認 |
+| `workspace.active` | 1.0.0 | — | [ctx.workspace](api-reference.ja.md#ctxworkspace)：開いているワークスペースの名前 |
+| `git.history.read` | 1.1.0 | `workspace.active` | [ctx.git](api-reference.ja.md#ctxgithistory)：選んだフォルダー一つのコミット、作者、メッセージ、ブランチ名、変更されたファイル名 |
+| `selection.read` | 1.2.0 | — | [ctx.selection.read](api-reference.ja.md#ctxselectionread)：ユーザーが許可したチームカード一枚の文字 |
+| `card.propose` | 1.2.0 | `selection.read` | [ctx.card.propose](api-reference.ja.md#ctxcardpropose)：ユーザーの確定が必要な下書き |
 
-`^1.2.0` は同じメジャー版の安定版 1.2.0 以上に対応します。GitGraph は SDK 1.2.0 でビルドし Host API 1.1.0 を使用します。プラグイン `version` とカード `schemaVersion` は別管理です。[権限チェッカー](author-tooling.ja.md) は権限名、導入版と依存権限を確認します。
+- 必須の権限が別の権限を必要とする場合、その権限も必須にします。任意の権限の場合は、どちらの一覧に書いてもかまいません。
+- 求める権限はできるだけ少なくしてください。コミットメッセージやファイル名には、個人的な情報が含まれることがあります。
+- `pawplugin` は間違ったつづりも受け付けます。Desktop は、知らない必須の権限があるとインストールを拒否し、知らない任意の権限は無視します。`npm run check` で早めに見つけてください。
 
-## 最小限の権限
+ネットワーク、ファイル、クリップボード、通知、他のカード、チームのメンバー、個人用ワークスペースのボードを使う権限はありません。
 
-必須機能に必要な権限を `permissions`、拒否後も動作できるものを `optionalPermissions` に定義します。
+## hostApi を選ぶ
 
-```ts
-if (ctx.has('workspace.active')) {
-  const workspace = await ctx.workspace();
-  label.textContent = workspace.name;
-} else {
-  label.textContent = 'Workspace name not shared';
-}
-```
+`hostApi` には、プラグインが動く最も古い Host API を書きます。使う権限の「最低 Host API」の列から一番大きい数を選び、前に `^` を付けます。
 
-個々の要求の失敗を処理してください。応答を待つ間にも権限は取り消されます。パネル終了、ワークスペース切替、Git ルート／アカウント変更後に旧情報とトークンを消去し、必要に応じて再選択します。`ctx.has()` は有効化時の権限を示します。
+| プラグインが使うもの | 書く値 |
+|---|---|
+| 権限なし、または `workspace.active` だけ | `^1.0.0` |
+| `git.history.read` | `^1.1.0` |
+| `selection.read` または `card.propose` | `^1.2.0` |
 
-| 権限 | 利用可能な情報・操作 | 制限 |
+`^1.1.0` は、1.1.0 以降のすべての 1.x を表します。`^` がなければ、そのバージョンだけを受け付けます。`>=1.0.0` や `1.x` など、他の書き方は無効です。
+
+## 互換性
+
+| SDK | Host API | Desktop | 追加されたもの |
+|---|---|---|---|
+| 1.0.0 | 1.0.0 | 0.1.0 | パネル、コマンド、`workspace.active` |
+| 1.1.0 | 1.1.0 | 0.2.0 | `git.history.read` |
+| 1.2.0 | 1.2.0 | 0.3.0 | `selection.read`、`card.propose` |
+| 1.2.0 | 1.2.0 | 0.8.0-beta.2 | プラグイン向けの追加はありません。周辺の変更は[変更履歴](../CHANGELOG.ja.md)を参照。 |
+
+ここで公開しているのは SDK 1.2.0 だけです。このリポジトリのパッケージは Desktop 0.3.0 でテストしました。0.8.0-beta.2 はソースコードを比べただけです。SDK、マニフェストの規則、パネルのサンドボックスは 0.3.0 と同じです。
+
+カードの共有には、テキストカードに対応したチームサービス（`cardApi: 1`）も必要です。
+
+## 混同しやすいバージョン番号
+
+| 番号 | 場所 | 意味 |
 |---|---|---|
-| `workspace.active` | `ctx.workspace()` でワークスペース名 | Git 権限も承認した場合のみ短期 Git トークンと表示名 |
-| `git.history.read` | `ctx.git.history()`、`ctx.git.commit()` | ワークスペース承認が必要。コミット情報とファイル名のみ。作業ファイルやコマンド実行不可 |
-| `selection.read` | `ctx.selection.read()` で一枚のカード、版、`ticket` | 付箋はテキストのみ、プラグインカードは同一 ID の互換 schema のみ |
-| `card.propose` | `ctx.card.propose(ticket, payload)` | 有効な選択が必要。`pending` はメイン画面で確認待ち。結果通知はありません |
-
-## チームテキストカードの共有
-
-同一チームのメインボードを対象に、付箋からは新規カードを作成し、同一プラグインの互換カードからは原カードを更新します。共有下書きはタイトルと 1–12 行。詳細な文字規則、ticket の状態、エラー、競合処理は[カード契約](card-contract.ja.md)を確認してください。
-
-- 共有目的と全文を利用者が確認できるようにします。未選択の内容、資格情報、ローカルパスを下書きに含めません。
-- 競合が起きたら再読込し、再選択して内容を確認します。結果不明時はボードを確認、または Desktop のメイン画面で原操作を再試行してください。プラグインからの新規提案は重複カードにつながる可能性があります。
-- Web の他のメンバーはプレビューを表示、移動、再開できます。編集には互換プラグインが必要です。プレビューが利用できないときはプラグイン ID とヒントを表示します。
-- 任意ファイル、端末、外部ネットワークは使用不可です。利用者入力は `textContent` または React の通常のテキストノードで表示します。
+| 開発キットのバージョン 1.2.1 | このリポジトリの `package.json` | ドキュメント、テンプレート、ツールのバージョン |
+| SDK のバージョン 1.2.0 | `.tgz` のファイル名 | npm パッケージのバージョン |
+| Host API のバージョン 1.2.0 | `hostApi` | Desktop がプラグインに提供するもの |
+| プラグインのバージョン | あなたのマニフェストの `version` | 自分で決めます。リリースのたびに上げてください。 |
+| `manifestVersion` | あなたのマニフェスト | マニフェスト形式のバージョン。常に 1。 |
+| `schemaVersion` | [Selection](api-reference.ja.md#selection) | カード形式のバージョン。常に 1。 |

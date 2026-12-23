@@ -6,6 +6,7 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "verify": "node tools/verify.ts",
+    "check:docs": "node tools/check-docs.ts",
     "create": "node tools/create.ts"
   }
 }

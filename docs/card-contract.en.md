@@ -1,70 +1,75 @@
-# Team text-card contract · Host API 1.2.0
+# Team card contract
 
 [繁體中文](card-contract.md) · **English** · [简体中文](card-contract.zh-CN.md) · [日本語](card-contract.ja.md)
 
-[Developer home](../README.en.md) · [SDK guide](sdk-guide.en.md) · [Author tools](author-tooling.en.md)
+[Developer home](../README.en.md) · [How sharing works](concepts.en.md#team-card-flow) · [Guide: share a text card](guides.en.md#share-a-text-card-with-the-team) · [API reference](api-reference.en.md#ctxselectionread)
 
-This contract covers SDK 1.2.0 and a team's main board supporting `cardApi: 1`. Authors can design a plugin using the public types and behaviors below. The user confirms every publication in the Desktop main window.
+These are the exact rules for reading a team card and proposing a new one. They apply to Host API 1.2.0 and to team services that support text cards, known as `cardApi: 1`.
 
-## Authorization and source
+## Which cards can be read
 
-Declare `hostApi: "^1.2.0"` with required permissions `selection.read` and `card.propose`. `ctx.has()` reports capabilities granted at activation. Individual requests can still fail due to revocation, workspace changes or service state. The user signs in to the separate team window, chooses “讀取團隊卡片” (read team cards), selects one card and clicks “允許讀取這張卡” (allow this card).
+The user picks one card at a time. Desktop offers only these:
 
-```ts
-type Selection = { ticket: string; version: number } & (
-  | { kind: 'note'; text: string }
-  | { kind: 'plugin-card'; schemaVersion: 1; payload: CardPayload }
-);
-type CardPayload = { title: string; lines: string[] };
-```
+- Sticky notes that are not blank and take at most 8,000 bytes as a JSON string.
+- Plugin cards made by your plugin ID, with `schemaVersion` 1 and valid text.
 
-- `ctx.selection.read()` returns only the authorized card. Notes may contain line breaks, must be nonblank, and `JSON.stringify(text)` must fit within 8,000 UTF-8 bytes. A valid note may be too long or unsuitable for one payload line.
-- `plugin-card` is available only for the same plugin ID, `schemaVersion: 1`, valid text payload, and an absent preview or a preview matching the derived text. Other plugins, unknown schemas and incompatible cards are excluded from the choices.
-- `version` is the source card version, which can change after moving a card. `ticket` is an opaque token for this authorization. No card ID is exposed. Tickets from different authorizations, identical text or identical versions cannot establish card identity. Re-reading the same valid authorization yields the same ticket. Keep tokens transient and scoped to the active panel.
-- `schemaVersion: 1` identifies the host's text-card format. The plugin manifest's `version` is independent. Plugins cannot choose a new schema or add hidden fields. Older clients may display a static preview of an unknown schema.
+The plugin does not receive the card ID, position, author, editing time or any other card on the board. It cannot see which team or board is open.
 
-## Proposals and ticket lifecycle
+## Life of a ticket
 
-`ctx.card.propose(ticket, payload)` returns `Promise<{status: 'pending'}>`. Success indicates a draft awaiting approval in the main window. SDK 1.2 has no publication-result event, result promise, draft query or programmatic cancel/confirm API.
+`ctx.selection.read()` returns a ticket. `ctx.card.propose()` needs that ticket. You may call `read` many times while the approval is valid. The ticket stays the same.
 
-| Situation | Behavior in 1.2.0 and author handling |
+| Event | What happens |
 |---|---|
-| Newly authorized card | A fresh ticket is issued. Multiple reads are allowed while valid. Each read rechecks source version and account. |
-| One draft pending | Only one draft per panel. Another proposal fails and cannot replace the existing draft. Retain edits and direct the user to confirm or cancel in the main window. |
-| Cancellation or successful confirmation | The host clears the selection, draft and ticket. Before retrying, the user must read, select and authorize again. The plugin receives no confirmation or cancellation outcome. |
-| Source, account or permission changes at confirmation | The host rejects the write and clears the selection. The main window prompts a fresh read and preview. No dedicated conflict code is sent to the plugin. |
-| Unknown outcome at confirmation | The host retains the reviewed operation for retry in the main window. Ask the user to inspect the board or retry that original operation. Avoid a new proposal. Cancelling an uncertain result may leave an already published card. |
-| Reset, re-read/reselection, sign-out/account change, disconnect, close, disable or workspace change | The selection expires or fails authorization checks. Obtain new authorization. Tickets cannot be used across workspaces or activations. |
-| Request rejected or timed out | Failure alone does not establish ticket consumption or absence of a draft. There is no public fixed ticket TTL. Check the main window, retain edits, and re-authorize when appropriate. |
+| The user allows a card | A new ticket is created |
+| `propose` succeeds | One draft waits in the main window. Another `propose` gives `failed`. |
+| The user cancels or confirms | The selection, the draft and the ticket are cleared |
+| The source card changes | `read` gives `failed`. A draft can still be created, but confirming it is refused. |
+| The panel is hidden or stopped, or the user signs out, disconnects or switches workspace | The approval ends and the draft is dropped |
 
-A note proposal preserves the note and **creates a new card**. A proposal from the same plugin's compatible card updates that card in place. Confirming two new proposals from the same note can create two cards.
+After any of the last three, the user must choose and allow a card again. The plugin gets no message about it. A later `read` simply gives `failed` or `denied`.
 
-Before proposing, read again and compare ticket, version and content within the same authorization. If any differs, stop and have the user reselect and review the draft. Equal content alone cannot identify a card. The source may become stale before `propose()` builds its preview. The server rechecks the version inside the write transaction on user confirmation. `pending` therefore establishes neither publication nor source freshness. Show “Draft sent for preview. Confirm sharing in the main window” until the user verifies the outcome.
+A ticket is not a card ID. Do not store it, and do not use it to recognise a card.
 
-## Promise errors
+## What a confirmed draft does
 
-The SDK rejects promises with `Error.message`. Handle unknown strings and non-Error exceptions. These are Host API 1.2's general codes. There is no dedicated team-card error enum.
-
-| Code | When it occurs |
+| Source card | Result |
 |---|---|
-| `denied` | Capability missing or the channel disallows the request. |
-| `invalid` | Bad parameter or payload shape, message limit exceeded, or reply fails validation. |
-| `failed` | Host operation failed, e.g. no valid selection, changed source, wrong ticket, pending draft or team read failure. This code cannot identify which cause occurred. |
-| `timeout` | Host operation timed out (about 2.5 seconds per bridge call in the preview). Outcome may be unknown. |
-| `cancelled` | Activation expired, revoked or aborted, or SDK received no valid reply. Main-window cancellation of a share does not send this code to the plugin. |
-| `busy` | Over eight concurrent requests or a duplicate request. Wait for existing work and avoid blind retries. |
-| `version` | Protocol mismatch. Check Desktop and SDK compatibility. |
+| Sticky note | A new plugin card is added. The note stays. |
+| Your own plugin card | The same card is updated and keeps its position |
 
-General requests and card replies each have a 16 KiB limit (JSON UTF-8). Preserve edits, show a neutral recovery message, and ask the user to check the main window before retrying. Named Git errors are defined by SDK `GitError`. Team-card `failed` is not Git's `history_changed`.
+Confirming two drafts from the same note creates two cards. To continue earlier work, the user must choose the plugin card and not the note.
 
-## Text format and validation
+If the connection breaks while the user confirms, the result is unknown. Desktop then offers `重試同一筆` (Retry the same one), which cannot create a duplicate, and `停止重試` (Stop retrying). Do not send a new draft to solve this. Ask the user to check the board first.
 
-`CardPayload` must be a JSON object containing exactly `title` and `lines`. Title is 1–80 UTF-16 units, followed by 1–12 lines of 1–160 UTF-16 units each. Strings must be nonempty, well-formed Unicode and already trimmed. The host rejects invalid text. Emoji can occupy two or more units. Use JavaScript `length`. The host derives the visible preview with `[title, ...lines].join('\n')`.
+## Text rules
 
-Each field rejects Unicode controls `Cc`, line/paragraph separators `Zl`/`Zp`, format controls `Cf` except U+200D zero-width joiner, `<`, `>`, case-insensitive `\b(?:https?|data|javascript|file):`, and any `//`. For example, `https:example`, `file:`, `//`, line breaks and tabs are rejected. A bare `example.com` passes this rule. This is a text rule, not a URL detection service. Keep private URLs out of shared text.
+A payload is an object with exactly two fields, `title` and `lines`.
 
-The [public validation helper](../testing/card-payload.ts) exports `isCardPayload()` for preflight and `noteLines(text)` to split CRLF, LF, CR and Unicode line/paragraph separators, trim and remove blank lines. Retain the original text and draft. If conversion exceeds the format, let the user edit it without silent truncation or discarded overflow. Render using `textContent` or ordinary React text nodes.
+| Field | Rule |
+|---|---|
+| `title` | 1 to 80 characters |
+| `lines` | 1 to 12 strings, each 1 to 160 characters |
 
-## Author acceptance
+Every string must also follow these rules:
 
-Use the [author tools and acceptance workflow](author-tooling.en.md) to cover missing authorization, distinct card grants, blank/oversized/multiline input, cancellation and reauthorization, stale versions, timeout and uncertain outcome, repeat note proposals, updating a compatible card, and movement/reopen on a client without the plugin. The mock verifies SDK responses and author-side handling. Real publication, permission UI and collaboration require compatible Desktop, a team service and two test members.
+- No spaces at the start or end, and no line breaks or tabs.
+- No `<` or `>`.
+- No `//`, and none of `http:`, `https:`, `data:`, `javascript:` or `file:` as a separate word, in upper or lower case. A plain `example.com` is allowed.
+- No invisible control or formatting characters. The joiner inside combined emoji, U+200D, is allowed.
+- Complete Unicode text, so do not cut an emoji in half.
+
+Length is JavaScript `length`. One emoji counts as 2 or more.
+
+Check text with `isCardPayload()` from [card-payload.ts](../testing/card-payload.ts) before you propose. `noteLines()` in the same file splits a note into clean lines. A note may be longer than a card allows, so be ready to let the user shorten it.
+
+## On the web board
+
+- The card appears as static text: the title, then each line. No plugin code runs there.
+- Every team member can read and move the card, with or without the plugin.
+- The content can be edited only in Desktop, through your plugin.
+- The person who shared a card can withdraw it with `撤回外掛卡片` (Withdraw plugin card), if the team service supports this. This cannot be undone. The original note stays.
+
+## Changing your format later
+
+`payload` has no place for extra data, and `schemaVersion` cannot be changed. If your plugin needs structure, write it as readable text. The [task list example](../examples/field-tasks/README.en.md) starts each line with `☐` or `☑`. Newer versions of your plugin must be able to read cards written by older ones.

@@ -1,23 +1,30 @@
-# GitGraph 0.1.0
+# 示例：GitGraph
 
 [繁體中文](README.md) · [English](README.en.md) · **简体中文** · [日本語](README.ja.md)
 
-[开发者首页](../../README.zh-CN.md) · [安装包](../../packages/pawprint.gitgraph.paw) · [权限说明](../../docs/permissions.zh-CN.md)
+[开发者首页](../../README.zh-CN.md) · [安装包](../../packages/pawprint.gitgraph.paw) · [代码](src/main.tsx) · [清单文件](manifest.json)
 
-Pawprint Desktop 首个官方插件。用公开 SDK 的原生 DOM 模板制作，从一般的「安裝套件」入口加载。宿主不预装 GitGraph，用户可取消、停用及移除。这是未签名的本地预览版。
+这个插件把本地 Git 仓库的提交历史画成图。可以用它学习[读取 Git 历史](../../docs/guides.zh-CN.md#读取-git-历史)。它的 ID 是 `pawprint.gitgraph`，版本 0.1.0。它没有内置在 Desktop，安装方式和其他插件一样。
 
-## 安装与使用
+## 值得看的地方
 
-1. 在 Pawprint Desktop 0.2.0 或 0.3.0 上方按「選取 Git 資料夾」，选一个可信且含完整 `.git` 目录的本地项目。预览版在 macOS 使用 `/usr/bin/git`。暂不支持裸库、浅克隆、链接工作树、外部对象库或引用其他配置文件的仓库。
-2. 在「外掛」按「安裝套件」，选择 `pawprint.gitgraph.paw`。核对来源、版本、目前工作区、文件夹及两项权限。来源未验证时只安装已自行核对的套件。
-3. 按「確認並啟用」再按「開啟 GitGraph」。用菜单切换分支或标签，点猫掌标示路径。按提交列可看完整消息、SHA、父提交与文件名。合并提交以第一父提交为基准。点底部按钮续读，每页最多 50 笔。
-4. 历史异动时按「重新載入」。更换文件夹、切换工作区或重启后，重新核对并授权。返回「外掛清單」可停用或移除。
+- 它需要两个权限：`workspace.active` 和 `git.history.read`。
+- 每次加载 50 个提交，再用游标往下读。
+- 历史或文件夹改变时，会清掉旧的行。
+- 它拿不到文件内容。不过提交消息和文件名仍可能含有私人信息。
 
-[声明](manifest.json)要求 `workspace.active` 与 `git.history.read`。插件只拿到工作区名称、文件夹名称、短期令牌和只读历史。提交消息和相对文件名可能含私人信息。插件不取得工作区文件内容、不上传、不运行 Git 指令。
+## 在 Desktop 试用
 
-### 创建合成测试仓库
+> 需要 Pawprint Desktop。上次手动操作是在 Desktop 0.3.0，这一版文档没有在程序里实际操作。
 
-可在尚无 `pawprint-git-demo` 的上层目录运行下列指令，再于 Desktop 选择新建的文件夹。示范作者只套用到这两笔本地提交。
+1. 按 `選取 Git 資料夾`，选择[支持的仓库](../../docs/api-reference.zh-CN.md#支持的仓库)的根目录。
+2. 按 `外掛`，再按 `安裝套件`，选择 `pawprint.gitgraph.paw`。核对文件夹和权限后按 `確認並啟用`。
+3. 按 `開啟 GitGraph`。可以选分支、点猫爪标示路径，或点一行看提交的详情。
+4. 有新提交之后，在面板按 `重新載入`。
+
+### 创建测试用的仓库
+
+请在还没有 `pawprint-git-demo` 的文件夹运行。名称和地址是虚构的，只用在这两个提交。
 
 ```sh
 mkdir pawprint-git-demo
@@ -31,24 +38,17 @@ git add notes.md
 git -c user.name="Pawprint Demo" -c user.email="demo@example.invalid" commit -m "Add a packing reminder"
 ```
 
-## 独立构建
+## 构建
 
-保留开发包的目录结构，进入 `examples/gitgraph`。SDK 由 [sdk 目录](../../sdk/README.zh-CN.md)提供。使用 Node.js 22.18 以上与 npm 运行下列指令。第一次需下载锁文件中的开发工具。
+SDK 从 `../../sdk` 读取，所以要保留仓库的文件夹结构。请在 `examples/gitgraph` 运行。
 
 ```sh
 npm ci --ignore-scripts
-npm ls --depth=0
 npm run build
 ```
 
-[开发依赖](package.json)只有 `@pawprint/plugin-sdk` 1.2.0 与 TypeScript 5.9.3。SDK 的打包工具使用 esbuild。项目不依赖宿主源代码或运行期套件。`build` 依序检查类型、运行 `pawplugin pack` 与 `pawplugin check pawprint.gitgraph.paw`。开发时可用 `npm run dev` 搭配 Desktop 的开发文件夹模式。
+会得到 `pawprint.gitgraph.paw`，和仓库里的安装包完全相同。
 
-锁文件保留两种已核对的 SDK 压缩包摘要。Node.js 22.23.5 搭配 npm 10.9.9 和 Node.js 24.18.0 搭配 npm 11.16.0 的压缩结果不同，解压后的 tar 数据完全相同。若自行重打包得到其他摘要，先核对来源和内容。
+## 来源与许可证
 
-参考 [Git 只读契约](../../docs/sdk-guide.zh-CN.md#本地-git-只读能力)和[验收步骤](../../docs/testing.zh-CN.md)。
-
-## 来源与授权
-
-[版面计算](src/graph.ts)与 [SVG 猫掌绘制](src/draw.ts)改编自 [Pawprint GitGraph v0.1.1](https://github.com/yuipan0611/pawprint-git-graph/tree/c3341f50e64c7ea42df5581771958e30c4ed7a8a/editor)，保留 [MIT 授权](LICENSE)及套件内的授权声明。改用本地图形类型，移除原有通信依赖。[数据取得、生命周期与交互](src/main.tsx)使用 Desktop SDK。[侧栏](src/panel.html)自带样式。
-
-固定版本、权限检查器和 Desktop 预览申请见[作者工具](../../docs/author-tooling.zh-CN.md)。
+[布局计算](src/graph.ts)和[猫爪绘制](src/draw.ts)改编自 [Pawprint GitGraph v0.1.1](https://github.com/yuipan0611/pawprint-git-graph/tree/c3341f50e64c7ea42df5581771958e30c4ed7a8a/editor)。这个示例采用 [MIT 许可证](LICENSE)，许可证内容也包含在插件包里。

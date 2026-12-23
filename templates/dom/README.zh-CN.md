@@ -2,11 +2,13 @@
 
 [繁體中文](README.md) · [English](README.en.md) · **简体中文** · [日本語](README.ja.md)
 
-[开发者首页](../../README.zh-CN.md) · [程序入口](src/main.tsx) · [声明](manifest.json)
+[开发者首页](../../README.zh-CN.md) · [快速开始](../../docs/quickstart.zh-CN.md) · [清单文件](manifest.json) · [代码](src/main.tsx)
 
-用最少依赖创建侧栏，注册「打聲招呼」指令。这个模板使用 `@pawprint/plugin-sdk`，选用 `workspace.active` 权限。没有授权时显示 `Panel ready`，授权后显示工作区名称。
+不用任何框架的面板，附一个 `打聲招呼`（打声招呼）命令。它会请求可选权限 `workspace.active`：得到授权就显示工作区名称，没有就显示 `Panel ready`。
 
-在开发包根目录创建可移动的新项目。
+## 使用
+
+请在本仓库的根目录执行，用创建工具复制一份：
 
 ```sh
 node tools/create.ts dom my.hello
@@ -16,8 +18,10 @@ npm run build
 npm test
 ```
 
-要直接测试原始模板，在 `templates/dom` 运行`npm ci --ignore-scripts` 和 `npm run build` 两条命令，输出 `demo.hello.paw`。修改文本和交互从 [main.tsx](src/main.tsx) 开始，HTML 和样式放在 [panel.html](src/panel.html)。开发时运行 `npm run dev`，再从 Desktop 开发者模式选择项目文件夹。
+新文件夹可以独立使用，也包含检查器和测试。
 
-若要把文本送到团队白板，请先读[单卡授权示例](../../docs/sdk-guide.zh-CN.md#团队文本卡片)。
+## 直接构建模板
 
-生成的新项目包含能力检查与模拟测试。直接构建原始模板时，在开发包根目录运行 `npm run verify` 验证上述工具。请参阅[作者工具和面板限制](../../docs/author-tooling.zh-CN.md)。
+在这个文件夹执行 `npm ci --ignore-scripts`，再执行 `npm run build`，会得到 `demo.hello.paw`。模板从 `../../sdk` 读取 SDK，所以要保留仓库的文件夹结构。
+
+接下来请看[操作指南](../../docs/guides.zh-CN.md)。

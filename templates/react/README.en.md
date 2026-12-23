@@ -1,12 +1,14 @@
-# React Template
+# React template
 
 [繁體中文](README.md) · **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[Developer home](../../README.en.md) · [Entry point](src/main.tsx) · [Manifest](manifest.json)
+[Developer home](../../README.en.md) · [Quickstart](../../docs/quickstart.en.md) · [Manifest](manifest.json) · [Code](src/main.tsx)
 
-Build a sidebar with React 19 and TypeScript. The template imports only `@pawprint/plugin-sdk/base` and requires no data access. It displays `Panel ready` on opening. **Say Hello (打聲招呼)** updates the message. Closing the panel unmounts the React components.
+A panel built with React 19, with one command, `打聲招呼` (Say hello). It asks for no permissions and imports from `@pawprint/plugin-sdk/base`. To use the workspace, Git or cards, import from `@pawprint/plugin-sdk`.
 
-From the kit root, generate a portable project.
+## Use it
+
+Run the generator in the root of this repository to make your own copy:
 
 ```sh
 node tools/create.ts react my.panel
@@ -16,8 +18,10 @@ npm run build
 npm test
 ```
 
-To build the original template, run the `npm ci --ignore-scripts` and `npm run build` in `templates/react`. The output is `demo.react.paw`. Edit `draw` in [main.tsx](src/main.tsx) to change the interface. For development, run `npm run dev` and load the project folder from Desktop's **Developer Mode (開發者模式)**.
+The new folder works on its own and includes the checkers and tests.
 
-To use Pawprint workspace or card APIs, import `definePlugin` from `@pawprint/plugin-sdk` and review [Versions and Permissions](../../docs/permissions.en.md).
+## Build the template itself
 
-Generated projects include the capability checker and synthetic tests. For direct template builds use `npm run verify` at kit root to verify those tools. See [author tools and panel restrictions](../../docs/author-tooling.en.md).
+In this folder, run `npm ci --ignore-scripts` and then `npm run build`. You get `demo.react.paw`. The template reads the SDK from `../../sdk`, so keep the folder structure of the repository.
+
+Continue with the [guides](../../docs/guides.en.md).
