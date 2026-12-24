@@ -15,12 +15,12 @@
 ## 1. スタータープロジェクトを入手する
 
 ```sh
-curl -LO https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip
-unzip pawprint-team-starter-sdk-1.2.0.zip
+curl -LO https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-1.2.2.zip
+unzip pawprint-team-starter-1.2.2.zip
 cd team.hello
 ```
 
-ブラウザーで [ZIP をダウンロード](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)して展開し、`team.hello` フォルダーでターミナルを開いてもかまいません。
+ブラウザーで [ZIP をダウンロード](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-1.2.2.zip)して展開し、`team.hello` フォルダーでターミナルを開いてもかまいません。
 
 ## 2. ビルドしてテストする
 
@@ -30,7 +30,7 @@ npm run build
 npm test
 ```
 
-`team.hello.paw` というファイルができ、テストの要約に `pass 4` と `fail 0` が表示されます。`.paw` は、プラグインを一つにまとめたファイルです。
+`team.hello.paw` というファイルができ、テストの要約に `pass 5` と `fail 0` が表示されます。`.paw` は、プラグインを一つにまとめたファイルです。
 
 ## 3. コードを読む
 
@@ -62,8 +62,6 @@ definePlugin({
 - `deactivate` はパネルが閉じるときに動き、後片付けをします。
 
 ## 4. 一か所変更する
-
-> スタータープロジェクトの ZIP は古いものです。追加したテストは実行されず、読み取りが一度タイムアウトしただけでパネルが止まることがあります。変更を始める前に、[これらの点](testing.ja.md#スターターと以前のプロジェクトとの違い)を直してください。
 
 1. `src/main.tsx` の `Hello from a command` を `Hello, team` に変えます。
 2. もう一度ビルドしてテストします。

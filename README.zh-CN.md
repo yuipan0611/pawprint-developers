@@ -27,7 +27,7 @@ Pawprint 是给团队用的白板，分成两部分：队友用浏览器打开�
 
 ## 开始
 
-需要 [Node.js](https://nodejs.org/en/download) 22.18 或更新版本。[下载起始项目](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)，解压后在 `team.hello` 文件夹运行。Windows 请把 `npm` 打成 `npm.cmd`。
+需要 [Node.js](https://nodejs.org/en/download) 22.18 或更新版本。[下载起始项目](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-1.2.2.zip)，解压后在 `team.hello` 文件夹运行。Windows 请把 `npm` 打成 `npm.cmd`。
 
 ```sh
 npm ci --ignore-scripts
@@ -35,9 +35,7 @@ npm run build
 npm test
 ```
 
-会得到插件 `team.hello.paw`，并有 4 项测试通过。[快速开始](docs/quickstart.zh-CN.md)会解释每一步，并演示怎么用自己的 ID 创建插件。
-
-> 起始项目的 ZIP 较旧：你新增的测试不会运行，而且一次读取超时就可能停止面板。开始修改前，请先改[这几处](docs/testing.zh-CN.md#起始项目和旧项目的差异)。
+会得到插件 `team.hello.paw`，并有 5 项测试通过。[快速开始](docs/quickstart.zh-CN.md)会解释每一步，并演示怎么用自己的 ID 创建插件。
 
 ## 文档
 
@@ -60,7 +58,7 @@ npm test
 
 | 路径 | 内容 |
 |---|---|
-| [starters](starters/pawprint-team-starter-sdk-1.2.0.zip) | 现成项目的 ZIP 文件 |
+| [starters](starters/pawprint-team-starter-1.2.2.zip) | 现成项目的 ZIP 文件 |
 | [sdk](sdk/README.zh-CN.md) | SDK 的 npm 压缩包，以及可以阅读的类型 |
 | `templates` | [原生 DOM](templates/dom/README.zh-CN.md) 和 [React](templates/react/README.zh-CN.md) 模板 |
 | `examples` | 读取 Git 的 [GitGraph](examples/gitgraph/README.zh-CN.md)，以及分享卡片的[任务清单](examples/field-tasks/README.zh-CN.md) |
@@ -70,9 +68,9 @@ npm test
 
 ## 版本
 
-开发包 1.2.1 · SDK 1.2.0 · Host API 1.2.0 · 在 Desktop 0.3.0 测试过。见[兼容性表](docs/permissions.zh-CN.md#兼容性)。
+开发包 1.2.2 · SDK 1.2.0 · Host API 1.2.0 · 在 Desktop 0.3.0 测试过。见[兼容性表](docs/permissions.zh-CN.md#兼容性)。
 
-[1.2.1 发行版](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.1)是固定的副本，里面的文档较旧，SDK 则相同。
+[1.2.2 发行版](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.2)是固定的副本。这里的文档之后可能更新，SDK 则相同。
 
 ## 帮助与许可证
 

@@ -74,11 +74,16 @@ test('counts each author once', async () => {
 ```
 
 - Write the `.ts` ending when your own files import each other. Node.js cannot find them without it.
-- To test the whole panel, load the built `dist/main.js` with a made-up page. `testing/starter-panel.test.ts` in the [starter project](../starters/pawprint-team-starter-sdk-1.2.0.zip) is a complete example.
+- To test the whole panel, load the built `dist/main.js` with a made-up page. [starter-panel.test.ts](../starters/team.hello/testing/starter-panel.test.ts) from the starter project is a complete example.
 
-### Differences in the starter and older projects
+### What to change in an older starter or project
 
-The starter ZIP and projects that you created earlier contain older templates and test tools. Change these points yourself:
+This section is only for these older files. The starter and the generator of 1.2.2 are fixed and need no change.
+
+- The starter ZIP `pawprint-team-starter-sdk-1.2.0.zip`, offered from 2026-12-20 to 2026-12-24.
+- Projects created with kit 1.2.1 or earlier.
+
+You have an older one if `test` in `package.json` lists single file names. If you have not changed anything yet, simply [download the new starter](../starters/pawprint-team-starter-1.2.2.zip). Otherwise, change these points:
 
 - `npm test` runs only the files listed in `package.json`. A test that you add does not run, and the result still says that everything passed. Change `test` to this and keep the other fields:
 
@@ -106,7 +111,7 @@ A checksum shows that a file has not changed since it was published. Run this in
 shasum -a 256 -c checksums.sha256
 ```
 
-Every line should end in `OK`. On Windows, run `Get-FileHash -Algorithm SHA256 <file>` in PowerShell and compare the result with [checksums.sha256](../checksums.sha256). The starter ZIP has [its own checksum](../starters/pawprint-team-starter-sdk-1.2.0.zip.sha256).
+Every line should end in `OK`. On Windows, run `Get-FileHash -Algorithm SHA256 <file>` in PowerShell and compare the result with [checksums.sha256](../checksums.sha256). The starter ZIP has [its own checksum](../starters/pawprint-team-starter-1.2.2.zip.sha256).
 
 ## Deliver a plugin
 
@@ -162,7 +167,9 @@ For changes to this repository itself, run this in its root. It needs the npm re
 npm run verify
 ```
 
-It compares the checksums, rebuilds both templates and both examples, creates two new projects and runs their tests. It then checks the documentation: links, the four languages, the API reference, the manifest rules and the code samples. `npm run check:docs` runs only the documentation checks that need no installation.
+It compares the checksums, rebuilds both templates and both examples, creates two new projects and runs their tests. It also confirms that the starter ZIP matches its sources, then extracts, builds and tests it. It then checks the documentation: links, the four languages, the API reference, the manifest rules and the code samples. `npm run check:docs` runs only the documentation checks that need no installation.
+
+`npm run starter` creates the starter ZIP. Do not edit it by hand. It contains `templates/dom`, `testing`, `tools/check-author.ts`, the SDK and `starters/team.hello`. If you change any of these, create it again. A published file name must keep its content, so first raise the version in `package.json` and in the README files in `starters/team.hello`, and remove the old ZIP.
 
 ## What has been tested
 

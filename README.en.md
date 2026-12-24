@@ -27,7 +27,7 @@ If your idea needs something from the right column, this SDK cannot do it. See [
 
 ## Start
 
-You need [Node.js](https://nodejs.org/en/download) 22.18 or newer. [Download the starter project](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip), extract it, and run this in the `team.hello` folder. On Windows, type `npm.cmd` for `npm`.
+You need [Node.js](https://nodejs.org/en/download) 22.18 or newer. [Download the starter project](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-1.2.2.zip), extract it, and run this in the `team.hello` folder. On Windows, type `npm.cmd` for `npm`.
 
 ```sh
 npm ci --ignore-scripts
@@ -35,9 +35,7 @@ npm run build
 npm test
 ```
 
-You get the plugin `team.hello.paw`, and 4 tests pass. The [quickstart](docs/quickstart.en.md) explains each step and shows how to create a plugin with your own ID.
-
-> The starter ZIP is older. Tests that you add to it do not run, and one read that times out can stop the panel. Before you start changing it, fix [these points](docs/testing.en.md#differences-in-the-starter-and-older-projects).
+You get the plugin `team.hello.paw`, and 5 tests pass. The [quickstart](docs/quickstart.en.md) explains each step and shows how to create a plugin with your own ID.
 
 ## Documentation
 
@@ -60,7 +58,7 @@ You get the plugin `team.hello.paw`, and 4 tests pass. The [quickstart](docs/qui
 
 | Path | Content |
 |---|---|
-| [starters](starters/pawprint-team-starter-sdk-1.2.0.zip) | A ready-made project as a ZIP file |
+| [starters](starters/pawprint-team-starter-1.2.2.zip) | A ready-made project as a ZIP file |
 | [sdk](sdk/README.en.md) | The SDK as an npm archive, and its types to read |
 | `templates` | Templates for [plain DOM](templates/dom/README.en.md) and [React](templates/react/README.en.md) |
 | `examples` | [GitGraph](examples/gitgraph/README.en.md), which reads Git, and the [task list](examples/field-tasks/README.en.md), which shares cards |
@@ -70,9 +68,9 @@ You get the plugin `team.hello.paw`, and 4 tests pass. The [quickstart](docs/qui
 
 ## Versions
 
-Kit 1.2.1 · SDK 1.2.0 · Host API 1.2.0 · tested in Desktop 0.3.0. See the [compatibility table](docs/permissions.en.md#compatibility).
+Kit 1.2.2 · SDK 1.2.0 · Host API 1.2.0 · tested in Desktop 0.3.0. See the [compatibility table](docs/permissions.en.md#compatibility).
 
-The [release 1.2.1](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.1) is a fixed copy with older documentation. The SDK in it is the same.
+The [release 1.2.2](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.2) is a fixed copy. The documentation here may be newer. The SDK is the same.
 
 ## Help and license
 

@@ -1,6 +1,6 @@
 # Pawprint plugin developer kit
 
-> Documentation, SDK, templates and tools for writing Pawprint Desktop plugins in TypeScript. A plugin is a sandboxed sidebar panel in a Mac app. It has no network, no lasting storage and no access to the web board. Current versions: SDK 1.2.0, Host API 1.2.0. Status: developer preview.
+> Documentation, SDK, templates and tools for writing Pawprint Desktop plugins in TypeScript. A plugin is a sandboxed sidebar panel in a Mac app. It has no network, no lasting storage and no access to the web board. Current versions: kit 1.2.2, SDK 1.2.0, Host API 1.2.0. Status: developer preview.
 
 Coding agents should read AGENTS.md first. It has the commands, hard limits, common mistakes and final checks.
 

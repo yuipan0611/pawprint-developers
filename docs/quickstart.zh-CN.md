@@ -15,12 +15,12 @@
 ## 1. 取得起始项目
 
 ```sh
-curl -LO https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip
-unzip pawprint-team-starter-sdk-1.2.0.zip
+curl -LO https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-1.2.2.zip
+unzip pawprint-team-starter-1.2.2.zip
 cd team.hello
 ```
 
-也可以用浏览器[下载 ZIP](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)，解压后在 `team.hello` 文件夹打开终端。
+也可以用浏览器[下载 ZIP](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-1.2.2.zip)，解压后在 `team.hello` 文件夹打开终端。
 
 ## 2. 构建并测试
 
@@ -30,7 +30,7 @@ npm run build
 npm test
 ```
 
-完成后会多一个 `team.hello.paw`，测试摘要应显示 `pass 4` 和 `fail 0`。`.paw` 就是打包成单一文件的插件。
+完成后会多一个 `team.hello.paw`，测试摘要应显示 `pass 5` 和 `fail 0`。`.paw` 就是打包成单一文件的插件。
 
 ## 3. 看懂代码
 
@@ -62,8 +62,6 @@ definePlugin({
 - `deactivate` 在面板关闭时运行，负责清理。
 
 ## 4. 改一个地方
-
-> 起始项目的 ZIP 较旧：你新增的测试不会运行，而且一次读取超时就可能停止面板。开始修改前，请先改[这几处](testing.zh-CN.md#起始项目和旧项目的差异)。
 
 1. 在 `src/main.tsx` 把 `Hello from a command` 改成 `Hello, team`。
 2. 重新构建并测试。

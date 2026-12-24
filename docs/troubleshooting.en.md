@@ -22,7 +22,7 @@ Find what you see, then try the fix. Error codes from `ctx` calls have [their ow
 | `Unknown Pawprint capability` | A permission name is misspelled. See the [permission list](permissions.en.md#permission-list). |
 | `requires hostApi` | Raise `hostApi`. See [how to choose](permissions.en.md#choose-hostapi). |
 | `npm test` still sees old text | The test reads the built package. Run `npm run build` first. |
-| A test that you added does not run, or you see `TS5097` | The project comes from the starter ZIP or an older kit. See [what to change](testing.en.md#differences-in-the-starter-and-older-projects). |
+| A test that you added does not run, or you see `TS5097` | The project comes from the older starter ZIP, or from kit 1.2.1 or earlier. See [what to change](testing.en.md#what-to-change-in-an-older-starter-or-project). |
 
 ## Install in Desktop
 

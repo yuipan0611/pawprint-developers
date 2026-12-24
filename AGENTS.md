@@ -40,6 +40,7 @@ npm test
 |---|---|
 | `npm run check:docs` | Fast documentation checks. Nothing to install. |
 | `npm run verify` | Full check. Takes a minute or more and needs the npm registry. |
+| `npm run starter` | Creates the starter ZIP again. Raise the kit version first if the current one is published. |
 
 ## Files in a plugin project
 
@@ -48,7 +49,7 @@ npm test
 | `manifest.json` | Yes. ID, version, commands, panels, permissions. [All fields](docs/manifest.en.md#fields) |
 | `src/main.tsx` | Yes. The build always starts here. |
 | `src/panel.html` | Yes. An HTML fragment with a `root` element and styles. No scripts. |
-| `testing/` | Add your own tests here. `npm test` runs every file that ends in `.test.ts`. Keep `mock-host.ts` unchanged. The starter ZIP and older projects run only the files listed in `package.json`, so [change that first](docs/testing.en.md#differences-in-the-starter-and-older-projects). |
+| `testing/` | Add your own tests here. `npm test` runs every file that ends in `.test.ts`. Keep `mock-host.ts` unchanged. If `test` in `package.json` lists single file names, the project is older than kit 1.2.2 and skips new tests, so [change that first](docs/testing.en.md#what-to-change-in-an-older-starter-or-project). |
 | `tools/check-author.ts`, `*.tgz`, `package-lock.json` | No |
 | `dist/`, `*.paw` | No. They are build output. |
 
@@ -73,7 +74,7 @@ These are the ones most often broken. The full list is in [Errors and limits](do
 8. **Forgetting `hostApi`.** Git needs `^1.1.0` and cards need `^1.2.0`. See [permissions](docs/permissions.en.md#permission-list).
 9. **Adding `<script>`, a CDN link or a form submit.** The sandbox blocks them.
 10. **Running `npx pawplugin` without `--no-install`.** It could download an unrelated package.
-11. **Reading or proposing a card in a command handler.** Desktop disconnects the team board before it delivers a command, so `ctx.selection.read` always gives `failed`. Use a button inside the panel. The mock host in the starter ZIP does not simulate this, so a passing test there proves nothing.
+11. **Reading or proposing a card in a command handler.** Desktop disconnects the team board before it delivers a command, so `ctx.selection.read` always gives `failed`. Use a button inside the panel. The mock host in projects older than kit 1.2.2 does not simulate this, so a passing test there proves nothing.
 12. **Changing `ref` or `limit` after `too_large`.** The repository usually has too many branches and tags. Ask the user to remove some or to choose another repository.
 
 ## Before you say that you are done
@@ -90,5 +91,5 @@ For changes to this repository:
 
 1. `npm run verify` passes.
 2. Each documentation page exists in four languages: `X.md` in Traditional Chinese, `X.en.md`, `X.zh-CN.md` and `X.ja.md`. Change all four together. This file and `llms.txt` are in English only.
-3. Do not edit `sdk/`, `packages/` or `starters/` by hand. Their checksums are published.
+3. Do not edit `sdk/`, `packages/` or the ZIP in `starters/` by hand. Their checksums are published. If you change `templates/dom/`, `testing/`, `tools/` or `starters/team.hello/` and `npm run verify` reports that the starter differs, follow [the steps for a new starter](docs/testing.en.md#check-this-repository).
 4. This repository is public. Do not add names, email addresses, local paths, keys or private addresses.

@@ -50,7 +50,7 @@ Sharing cards also needs a team service that supports text cards, known as `card
 
 | Number | Where | Meaning |
 |---|---|---|
-| Kit version, 1.2.1 | `package.json` in this repository | Version of the documentation, templates and tools |
+| Kit version, 1.2.2 | `package.json` in this repository | Version of the documentation, templates and tools |
 | SDK version, 1.2.0 | Name of the `.tgz` file | Version of the npm package |
 | Host API version, 1.2.0 | `hostApi` | What Desktop offers to plugins |
 | Plugin version | `version` in your manifest | Yours to choose. Increase it for each release. |

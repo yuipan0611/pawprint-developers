@@ -27,7 +27,7 @@ Pawprint はチーム向けのホワイトボードです。メンバーがブ�
 
 ## はじめる
 
-[Node.js](https://nodejs.org/en/download) 22.18 以降が必要です。[スタータープロジェクトをダウンロード](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip)して展開し、`team.hello` フォルダーで実行します。Windows では `npm` の代わりに `npm.cmd` と入力してください。
+[Node.js](https://nodejs.org/en/download) 22.18 以降が必要です。[スタータープロジェクトをダウンロード](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-1.2.2.zip)して展開し、`team.hello` フォルダーで実行します。Windows では `npm` の代わりに `npm.cmd` と入力してください。
 
 ```sh
 npm ci --ignore-scripts
@@ -35,9 +35,7 @@ npm run build
 npm test
 ```
 
-プラグイン `team.hello.paw` ができ、4 件のテストが通ります。各手順の説明と、自分の ID でプラグインを作る方法は[クイックスタート](docs/quickstart.ja.md)にあります。
-
-> スタータープロジェクトの ZIP は古いものです。追加したテストは実行されず、読み取りが一度タイムアウトしただけでパネルが止まることがあります。変更を始める前に、[これらの点](docs/testing.ja.md#スターターと以前のプロジェクトとの違い)を直してください。
+プラグイン `team.hello.paw` ができ、5 件のテストが通ります。各手順の説明と、自分の ID でプラグインを作る方法は[クイックスタート](docs/quickstart.ja.md)にあります。
 
 ## ドキュメント
 
@@ -60,7 +58,7 @@ npm test
 
 | パス | 内容 |
 |---|---|
-| [starters](starters/pawprint-team-starter-sdk-1.2.0.zip) | すぐ使えるプロジェクトの ZIP ファイル |
+| [starters](starters/pawprint-team-starter-1.2.2.zip) | すぐ使えるプロジェクトの ZIP ファイル |
 | [sdk](sdk/README.ja.md) | SDK の npm アーカイブと、読むための型定義 |
 | `templates` | [素の DOM](templates/dom/README.ja.md) と [React](templates/react/README.ja.md) のテンプレート |
 | `examples` | Git を読む [GitGraph](examples/gitgraph/README.ja.md) と、カードを共有する[タスクリスト](examples/field-tasks/README.ja.md) |
@@ -70,9 +68,9 @@ npm test
 
 ## バージョン
 
-開発キット 1.2.1 · SDK 1.2.0 · Host API 1.2.0 · Desktop 0.3.0 でテスト済み。[互換性の表](docs/permissions.ja.md#互換性)をご覧ください。
+開発キット 1.2.2 · SDK 1.2.0 · Host API 1.2.0 · Desktop 0.3.0 でテスト済み。[互換性の表](docs/permissions.ja.md#互換性)をご覧ください。
 
-[リリース 1.2.1](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.1) は固定されたコピーで、ドキュメントは古い版です。SDK は同じものです。
+[リリース 1.2.2](https://github.com/yuipan0611/pawprint-developers/releases/tag/v1.2.2) は固定されたコピーです。ここのドキュメントのほうが新しいことがあります。SDK は同じものです。
 
 ## サポートとライセンス
 

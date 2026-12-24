@@ -73,6 +73,10 @@ const problem = (text: string) => problems.push(text);
 function checkLinks() {
   let count = 0;
   for (const [file, page] of pages) {
+    // Also covers download commands, which are not links.
+    for (const [, zip] of read(file).matchAll(/\/(starters\/[\w.-]+\.zip)/g)) {
+      if (!existsSync(join(root, zip))) problem(`${file}: missing file ${zip}`);
+    }
     for (const { target, line } of page.links) {
       let path = target;
       if (path.startsWith(raw)) path = '/' + path.slice(raw.length);

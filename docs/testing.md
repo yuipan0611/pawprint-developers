@@ -74,11 +74,16 @@ test('counts each author once', async () => {
 ```
 
 - 自己的檔案互相匯入時要寫出 `.ts`，Node.js 才找得到。
-- 要測整個面板，請用假的頁面載入建置後的 `dist/main.js`。[起始專案](../starters/pawprint-team-starter-sdk-1.2.0.zip)的 `testing/starter-panel.test.ts` 是完整範例。
+- 要測整個面板，請用假的頁面載入建置後的 `dist/main.js`。起始專案的 [starter-panel.test.ts](../starters/team.hello/testing/starter-panel.test.ts) 是完整範例。
 
-### 起始專案和舊專案的差異
+### 舊的起始專案和舊專案要改的地方
 
-起始專案 ZIP 和你以前建立的專案，用的是較舊的範本和測試工具。請自己修改這幾處：
+這一節只適用於這些舊檔案。1.2.2 的起始專案和建立工具已經修好，不用改。
+
+- 起始專案 ZIP `pawprint-team-starter-sdk-1.2.0.zip`，在 2026-12-20 到 2026-12-24 之間提供。
+- 用 1.2.1 或更早的開發包建立的專案。
+
+如果 `package.json` 的 `test` 列出一個個檔名，就是舊的。還沒開始改的話，直接[下載新的起始專案](../starters/pawprint-team-starter-1.2.2.zip)最簡單。已經改過的話，請修改這幾處：
 
 - `npm test` 只執行 `package.json` 裡列出的檔案，新增的測試不會執行，結果仍顯示通過。請把 `test` 改成這樣，其他欄位不變：
 
@@ -106,7 +111,7 @@ test('counts each author once', async () => {
 shasum -a 256 -c checksums.sha256
 ```
 
-每一行結尾都應該是 `OK`。在 Windows 請用 PowerShell 執行 `Get-FileHash -Algorithm SHA256 <file>`，再和 [checksums.sha256](../checksums.sha256) 比對。起始專案 ZIP 有[自己的校驗碼](../starters/pawprint-team-starter-sdk-1.2.0.zip.sha256)。
+每一行結尾都應該是 `OK`。在 Windows 請用 PowerShell 執行 `Get-FileHash -Algorithm SHA256 <file>`，再和 [checksums.sha256](../checksums.sha256) 比對。起始專案 ZIP 有[自己的校驗碼](../starters/pawprint-team-starter-1.2.2.zip.sha256)。
 
 ## 交付外掛
 
@@ -162,7 +167,9 @@ A 使用 Desktop 和你的外掛。B 在另一台裝置用瀏覽器，不安裝�
 npm run verify
 ```
 
-它會比對校驗碼、重建兩個範本和兩個範例、建立兩個新專案並執行測試。接著檢查文件：連結、四種語言、API 參考、宣告檔規則和程式範例。`npm run check:docs` 只執行不需要安裝的文件檢查。
+它會比對校驗碼、重建兩個範本和兩個範例、建立兩個新專案並執行測試。它也會確認起始專案 ZIP 和來源一致，再解壓縮、建置並測試。接著檢查文件：連結、四種語言、API 參考、宣告檔規則和程式範例。`npm run check:docs` 只執行不需要安裝的文件檢查。
+
+起始專案 ZIP 由 `npm run starter` 產生，請不要手動修改。它包含 `templates/dom`、`testing`、`tools/check-author.ts`、SDK 和 `starters/team.hello` 的內容。改了其中任何一項，就要重新產生。已經發布的檔名不能換內容，所以請先提高 `package.json` 和 `starters/team.hello` 說明檔裡的版本，並移除舊的 ZIP。
 
 ## 已經測過什麼
 

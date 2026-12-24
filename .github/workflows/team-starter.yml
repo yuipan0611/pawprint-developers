@@ -1,12 +1,18 @@
 name: Team starter on Windows
 
 on:
+  pull_request:
+    paths: &paths
+      - 'starters/**'
+      - 'templates/dom/**'
+      - 'testing/**'
+      - 'tools/**'
+      - 'sdk/**'
+      - 'package.json'
+      - '.github/workflows/team-starter.yml'
   push:
     branches: [main]
-    paths:
-      - 'starters/*.zip'
-      - 'starters/*.zip.sha256'
-      - '.github/workflows/team-starter.yml'
+    paths: *paths
   workflow_dispatch:
 
 permissions:
@@ -27,7 +33,8 @@ jobs:
       - name: Verify the ZIP and the bundled SDK
         shell: pwsh
         run: |
-          $zip = 'starters/pawprint-team-starter-sdk-1.2.0.zip'
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $zip = "starters/pawprint-team-starter-$version.zip"
           $expected = ((Get-Content "$zip.sha256" -Raw) -split '\s+')[0]
           if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) {
             throw 'Starter ZIP checksum mismatch'
@@ -46,9 +53,20 @@ jobs:
       - name: Build and verify the plugin
         working-directory: ${{ env.STARTER_DIR }}
         run: npm.cmd run build
-      - name: Run synthetic tests
+      - name: Run the tests, including a read that times out
         working-directory: ${{ env.STARTER_DIR }}
         run: npm.cmd test
+      - name: Require an added failing test to fail
+        working-directory: ${{ env.STARTER_DIR }}
+        shell: pwsh
+        run: |
+          Set-Content testing/probe.test.ts "import { test } from 'node:test'; test('probe', () => { throw Error('probe ran'); });"
+          $output = npm.cmd test 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          $output
+          if ($code -eq 0) { throw 'npm test did not run the added test file' }
+          if ($output -notmatch 'probe ran') { throw 'npm test failed for another reason' }
+          exit 0
       - name: Clean up the starter
         if: always()
         shell: pwsh

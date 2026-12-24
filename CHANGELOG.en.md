@@ -6,9 +6,17 @@
 
 This lists changes to the kit: documentation, templates, examples and tools. The SDK has its own version.
 
-## Unreleased
+## 1.2.2, 2026-12-24
 
 The SDK stays at 1.2.0 and the Host API at 1.2.0. A finished `.paw` keeps working. If your code started from the DOM template, we suggest that you add the error handling for `ctx.workspace()` described under Tools.
+
+### Starter project
+
+- The new starter is [pawprint-team-starter-1.2.2.zip](starters/pawprint-team-starter-1.2.2.zip). It replaces `pawprint-team-starter-sdk-1.2.0.zip`, which was offered on 2026-12-20, after release 1.2.1, and was not part of any release.
+- Why it was replaced: in the old file, tests that you add do not run, but the result says that they passed. If the user granted `workspace.active`, one timeout also stops the panel.
+- It has a new name because the checksum of the old file is public. The old file is removed from the repository and remains only in the Git history.
+- If you downloaded the old file, see [what to change](docs/testing.en.md#what-to-change-in-an-older-starter-or-project).
+- `npm run starter` now creates the ZIP from the templates. `npm run verify` fails if the two differ.
 
 ### Documentation
 
@@ -40,11 +48,6 @@ Found by comparing the source code of Desktop 0.8.0-beta.2 with 0.3.0:
 - In generated projects, `npm test` runs every test file in `testing`. Before, it ran one fixed file, and tests that you added were skipped while the result still passed.
 - The DOM template catches errors from `ctx.workspace()`. Before, one timeout stopped the panel.
 - The templates allow `.ts` in import paths. The simulated Desktop clears the allowed card when a command is clicked.
-- The starter ZIP does not contain these fixes. The testing page lists [what to change](docs/testing.en.md#differences-in-the-starter-and-older-projects) there and in older projects.
-
-## After 1.2.1, 2026-12-20
-
-- Added the [starter project](starters/pawprint-team-starter-sdk-1.2.0.zip), tested on Windows. It is not part of the 1.2.1 ZIP.
 
 ## 1.2.1, 2026-12-19
 

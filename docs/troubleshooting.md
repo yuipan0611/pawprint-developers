@@ -22,7 +22,7 @@
 | `Unknown Pawprint capability` | 權限名稱拼錯。見[權限清單](permissions.md#權限清單)。 |
 | `requires hostApi` | 提高 `hostApi`。見[怎麼選](permissions.md#選擇-hostapi)。 |
 | `npm test` 還是看到舊文字 | 測試讀的是建置後的套件。請先執行 `npm run build`。 |
-| 新增的測試沒有執行，或出現 `TS5097` | 專案來自起始專案 ZIP 或舊的工具包。請看[要改的地方](testing.md#起始專案和舊專案的差異)。 |
+| 新增的測試沒有執行，或出現 `TS5097` | 專案來自舊的起始專案 ZIP，或 1.2.1 以前的開發包。請看[要改的地方](testing.md#舊的起始專案和舊專案要改的地方)。 |
 
 ## 在 Desktop 安裝
 

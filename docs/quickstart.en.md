@@ -15,12 +15,12 @@ Build a working plugin on your own computer, run its tests, and change it. Steps
 ## 1. Get the starter project
 
 ```sh
-curl -LO https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip
-unzip pawprint-team-starter-sdk-1.2.0.zip
+curl -LO https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-1.2.2.zip
+unzip pawprint-team-starter-1.2.2.zip
 cd team.hello
 ```
 
-You can also [download the ZIP](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-sdk-1.2.0.zip) in a browser, extract it, and open a terminal in the `team.hello` folder.
+You can also [download the ZIP](https://raw.githubusercontent.com/yuipan0611/pawprint-developers/main/starters/pawprint-team-starter-1.2.2.zip) in a browser, extract it, and open a terminal in the `team.hello` folder.
 
 ## 2. Build and test
 
@@ -30,7 +30,7 @@ npm run build
 npm test
 ```
 
-You should now have a file named `team.hello.paw`, and the test summary should show `pass 4` and `fail 0`. The `.paw` file is your plugin, packed into one file.
+You should now have a file named `team.hello.paw`, and the test summary should show `pass 5` and `fail 0`. The `.paw` file is your plugin, packed into one file.
 
 ## 3. Read the code
 
@@ -62,8 +62,6 @@ definePlugin({
 - `deactivate` runs when the panel closes. It cleans up.
 
 ## 4. Make a change
-
-> The starter ZIP is older. Tests that you add to it do not run, and one read that times out can stop the panel. Before you start changing it, fix [these points](testing.en.md#differences-in-the-starter-and-older-projects).
 
 1. In `src/main.tsx`, change `Hello from a command` to `Hello, team`.
 2. Run the build and the tests again.

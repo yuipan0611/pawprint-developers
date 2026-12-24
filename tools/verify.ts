@@ -1,4 +1,4 @@
-// Rebuild all four projects using only this kit in a disposable directory, then check the documentation.
+// Rebuild all projects and the starter using only this kit in a disposable directory, then check the documentation.
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -54,7 +54,7 @@ async function job(name: string, cwd: string, work: (run: Run) => Promise<void>)
 const install = ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline'];
 
 const batch = new Date().toISOString().replace(/[:.]/g, '-');
-const scratch = mkdtempSync(join(tmpdir(), 'pawprint-developers-verify-1.2.1-' + batch + '-'));
+const scratch = mkdtempSync(join(tmpdir(), 'pawprint-developers-verify-' + batch + '-'));
 console.log('驗證暫存目錄：' + scratch);
 
 async function rebuild(project: string) {
@@ -82,6 +82,32 @@ async function rebuild(project: string) {
   });
 }
 
+/** A test file added by the author must run: with a failing one, npm test has to fail. */
+async function probe(cwd: string, run: Run) {
+  const added = join(cwd, 'testing/added');
+  mkdirSync(added);
+  writeFileSync(join(added, 'probe.test.ts'), "import { test } from 'node:test';\ntest('probe that must fail', () => { throw Error('probe ran'); });\n");
+  const output = await run.fails('npm', 'test');
+  assert.match(output, /probe ran/, 'npm test 失敗，但不是因為新增的測試檔');
+  rmSync(added, { recursive: true });
+}
+
+/** Uses the published ZIP itself. Its own tests include a read that times out. */
+async function starter() {
+  await job('起始包', root, async (run) => {
+    await run('node', join(root, 'tools/starter.ts'), '--check');
+    const [zip] = readdirSync(join(root, 'starters')).filter((file) => file.endsWith('.zip'));
+    await run('unzip', '-q', join(root, 'starters', zip), '-d', join(scratch, 'starter'));
+  });
+  const cwd = join(scratch, 'starter/team.hello');
+  await job('起始包的專案', cwd, async (run) => {
+    await run('npm', ...install);
+    await run('npm', 'run', 'build');
+    await run('npm', 'test');
+    await probe(cwd, run);
+  });
+}
+
 async function generate(kind: string) {
   const id = `verify.${kind}`;
   const cwd = join(scratch, id);
@@ -90,13 +116,7 @@ async function generate(kind: string) {
     await run('npm', ...install);
     await run('npm', 'run', 'build');
     await run('npm', 'test');
-    // A test file added by the author must run: with a failing one, npm test has to fail.
-    const added = join(cwd, 'testing/added');
-    mkdirSync(added);
-    writeFileSync(join(added, 'probe.test.ts'), "import { test } from 'node:test';\ntest('probe that must fail', () => { throw Error('probe ran'); });\n");
-    const output = await run.fails('npm', 'test');
-    assert.match(output, /probe ran/, 'npm test 失敗，但不是因為新增的測試檔');
-    rmSync(added, { recursive: true });
+    await probe(cwd, run);
     if (kind === 'dom') {
       const file = join(cwd, 'manifest.json');
       const manifest = JSON.parse(readFileSync(file, 'utf8'));
@@ -116,6 +136,7 @@ try {
   const queue = [
     ...['templates/dom', 'templates/react', 'examples/gitgraph', 'examples/field-tasks'].map((project) => () => rebuild(project)),
     ...['dom', 'react'].map((kind) => () => generate(kind)),
+    starter,
   ];
   const errors: unknown[] = [];
   await Promise.all(Array.from({ length: 3 }, async () => {

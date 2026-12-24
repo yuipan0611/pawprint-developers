@@ -74,11 +74,16 @@ test('counts each author once', async () => {
 ```
 
 - 自分のファイルどうしのインポートでは `.ts` まで書きます。書かないと Node.js がファイルを見つけられません。
-- パネル全体をテストするには、架空のページでビルド済みの `dist/main.js` を読み込みます。[スタータープロジェクト](../starters/pawprint-team-starter-sdk-1.2.0.zip)の `testing/starter-panel.test.ts` が完全な例です。
+- パネル全体をテストするには、架空のページでビルド済みの `dist/main.js` を読み込みます。スタータープロジェクトの [starter-panel.test.ts](../starters/team.hello/testing/starter-panel.test.ts) が完全な例です。
 
-### スターターと以前のプロジェクトとの違い
+### 古いスターターと以前のプロジェクトで直す点
 
-スターターの ZIP と以前に作ったプロジェクトには、古いテンプレートとテストツールが入っています。次の点は自分で直してください。
+この節は、次の古いファイルだけが対象です。1.2.2 のスターターと作成ツールは修正済みで、直す必要はありません。
+
+- スターターの ZIP `pawprint-team-starter-sdk-1.2.0.zip`。2026-12-20 から 2026-12-24 まで提供していました。
+- 1.2.1 以前の開発キットで作ったプロジェクト。
+
+`package.json` の `test` にファイル名が一つずつ書かれていれば、古いものです。まだ変更していなければ、[新しいスターターをダウンロード](../starters/pawprint-team-starter-1.2.2.zip)するのが簡単です。変更済みの場合は、次の点を直してください。
 
 - `npm test` は `package.json` に書かれたファイルしか実行しません。追加したテストは実行されず、結果は合格のままです。`test` を次のように変え、ほかの項目は残します。
 
@@ -106,7 +111,7 @@ test('counts each author once', async () => {
 shasum -a 256 -c checksums.sha256
 ```
 
-すべての行が `OK` で終わるはずです。Windows では PowerShell で `Get-FileHash -Algorithm SHA256 <file>` を実行し、[checksums.sha256](../checksums.sha256) と比べてください。スターターの ZIP には[専用のチェックサム](../starters/pawprint-team-starter-sdk-1.2.0.zip.sha256)があります。
+すべての行が `OK` で終わるはずです。Windows では PowerShell で `Get-FileHash -Algorithm SHA256 <file>` を実行し、[checksums.sha256](../checksums.sha256) と比べてください。スターターの ZIP には[専用のチェックサム](../starters/pawprint-team-starter-1.2.2.zip.sha256)があります。
 
 ## プラグインを配布する
 
@@ -162,7 +167,9 @@ A は Desktop であなたのプラグインを使います。B は別の端末�
 npm run verify
 ```
 
-チェックサムを比べ、テンプレート二つとサンプル二つを作り直し、新しいプロジェクトを二つ作ってテストします。続けて、リンク、四つの言語、API リファレンス、マニフェストの規則、コード例を検査します。`npm run check:docs` は、インストールの要らないドキュメント検査だけを実行します。
+チェックサムを比べ、テンプレート二つとサンプル二つを作り直し、新しいプロジェクトを二つ作ってテストします。スターターの ZIP が元のファイルと一致することも確かめ、展開してビルドし、テストします。続けて、リンク、四つの言語、API リファレンス、マニフェストの規則、コード例を検査します。`npm run check:docs` は、インストールの要らないドキュメント検査だけを実行します。
+
+スターターの ZIP は `npm run starter` で作ります。手で編集しないでください。中身は `templates/dom`、`testing`、`tools/check-author.ts`、SDK、`starters/team.hello` です。どれかを変えたら作り直します。公開済みのファイル名の中身は変えられないので、先に `package.json` と `starters/team.hello` の README のバージョンを上げ、古い ZIP を削除してください。
 
 ## テスト済みの範囲
 
